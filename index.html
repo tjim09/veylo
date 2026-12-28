@@ -8,7 +8,7 @@
   html,body{margin:0;height:100%;overflow:hidden;background:#141b24;font-family:Arial,sans-serif;color:#fff}
   canvas{display:block;touch-action:none}
   #menu{position:fixed;left:0;right:0;bottom:0;padding:14px;text-align:center;background:rgba(8,11,14,.82)}
-  #menu h1{margin:0;letter-spacing:12px;font-size:34px}
+  #menu h1{color:#b3121a;margin:0;letter-spacing:12px;font-size:34px}
   #menu p{margin:6px;font-size:14px;color:#c9d1d9}
   #play{font-size:20px;padding:14px 34px;border:0;border-radius:8px;background:#6d8250;color:#fff;margin:6px}
   #play2{font-size:20px;padding:14px 34px;border:0;border-radius:8px;background:#7a2f2f;color:#fff;margin:6px}
@@ -37,7 +37,7 @@
   <button id="play2" disabled>LOADING…</button>
   <p><input id="pname" maxlength="12" placeholder="your name"></p>
   <p id="netinfo">Playing solo</p>
-  <p>Build 11 &nbsp;•&nbsp; right stick = snap turn</p>
+  <p>Build 12 &nbsp;•&nbsp; right stick = snap turn</p>
 </div>
 
 <script type="module">
@@ -84,8 +84,8 @@ const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.03, 120
 rig.add(camera);
 scene.add(rig);
 
-scene.add(new THREE.HemisphereLight('#8fa3c8', '#1c1612', 0.22));
-const moon = new THREE.DirectionalLight('#8fa8e0', 0.12);
+scene.add(new THREE.HemisphereLight('#8fa3c8', '#1c1612', 0.07));
+const moon = new THREE.DirectionalLight('#8fa8e0', 0.05);
 moon.position.set(-6, 12, 5);
 scene.add(moon);
 const lantern = new THREE.PointLight('#ff9a45', 2.2, 7, 1.6);
@@ -830,6 +830,22 @@ const mon={ legs:[], arms:[], head:null };
     hairy(hip,.24,.45,.26,0,-.5,0,300); skin(hip,.19,.11,.3,0,-1.18,.12);
   }
 }
+{ // make the gorilla worse
+  const bone=new THREE.MeshPhongMaterial({color:'#cfc3a0',emissive:'#171208'});
+  const black=new THREE.MeshBasicMaterial({color:'#000'});
+  const add=(p,g,m,x,y,z)=>{ const o=new THREE.Mesh(g,m); o.position.set(x,y,z); p.add(o); return o; };
+  for(let i=0;i<4;i++) for(const s of [-1,1]) add(monster,new THREE.TorusGeometry(.27,.025,5,12,1.7),bone,s*.17,1.85-i*.14,.27).rotation.z=s>0?-.6:2;
+  for(let i=0;i<9;i++) add(monster,new THREE.ConeGeometry(.07,.55-i*.025,6),bone,0,3-i*.17,-.5-Math.sin(i/3)*.2).rotation.x=-1.2;
+  const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'), q=g.createRadialGradient(32,32,0,32,32,32);
+  q.addColorStop(0,'#fff'); q.addColorStop(.18,'#f10'); q.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=q; g.fillRect(0,0,64,64);
+  const glow=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+  for(const s of [-1,1]){
+    add(mon.head,ball(.075,.06,.02),black,s*.12,.055,.372);
+    const e=new THREE.Sprite(glow); e.position.set(s*.12,.055,.43); e.scale.setScalar(.17); mon.head.add(e);
+    add(mon.head,new THREE.ConeGeometry(.028,.22,6),bone,s*.15,-.19,.46).rotation.x=Math.PI;
+    for(let f=0;f<4;f++) add(mon.arms[s<0?0:1],new THREE.ConeGeometry(.025,.55,5),bone,s*.05-.13+f*.087,-2.15,.45).rotation.x=Math.PI-.6;
+  }
+}
 const monState={ mode:'roam', goal:V(), walk:0, yaw:0, timer:0, path:[], repath:0, gone:0, lost:0 };
 let mode='run', spawn=[0,1.6], shackTime=0;
 const inShack=(p,m=0)=>mode==='run' && p.x>-4-m && p.x<4+m && p.z>-3-m && p.z<4+m;
@@ -930,12 +946,37 @@ function buildSchool(){
   // ceiling tubes; three real lights follow the nearest ones
   const tube=new THREE.BoxGeometry(1.4,.05,.25), lit=new THREE.MeshBasicMaterial({color:'#cfe0d8'}), dead=new THREE.MeshBasicMaterial({color:'#222826'});
   for(const z of [-23,-16,-9,-2,7,16,23]) for(let x=-33;x<=33;x+=11){
-    const on=rnd()<.65, m=new THREE.Mesh(tube,on?lit:dead); m.position.set(x,H-.03,z); school.add(m);
+    const on=rnd()<.35, m=new THREE.Mesh(tube,on?lit:dead); m.position.set(x,H-.03,z); school.add(m);
     if(on) lamps.push(m.position);
   }
   for(let i=0;i<3;i++){ const l=new THREE.PointLight('#cfe6dc',5,11,1.4); school.add(l); lamps['l'+i]=l; }
   const board=makeSign(2.6,1.9,768,560); board.position.set(-35.82,1.7,-2); board.rotation.y=Math.PI/2; school.add(board); lamps.board=board;
-  drawBoxes(school);
+  { // wrecked school dressing
+  for(const k in M) M[k].color.multiplyScalar(.62);
+  const paint=(w,h,draw)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); g.fillStyle=g.strokeStyle='#5c0306'; draw(g);
+    return {geo:[],mat:new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,emissive:'#0d0000'})}; };
+  const words=['RUN','IT HEARS YOU','DONT LOOK BACK','IT IS SMILING','HELP US'].map(t=>paint(512,128,g=>{ g.font='bold 62px Arial'; g.textAlign='center'; g.fillText(t,256,70); for(let i=0;i<26;i++) g.fillRect(rr(50,460),rr(50,75),rr(2,5),rr(10,55)); }));
+  const hand=paint(256,256,g=>{ for(const [x,y] of [[70,90],[180,160]]){ g.beginPath(); g.ellipse(x,y,26,32,0,0,7); g.fill(); g.lineWidth=12; g.lineCap='round'; for(let f=-2;f<=2;f++){ g.beginPath(); g.moveTo(x+f*10,y-20); g.lineTo(x+f*20,y-68); g.stroke(); } g.fillRect(x-8,y+20,9,70); } });
+  const claw=paint(256,256,g=>{ g.strokeStyle='#0a0807'; for(let i=0;i<4;i++){ g.lineWidth=rr(4,9); g.beginPath(); g.moveTo(40+i*45,20); g.quadraticCurveTo(90+i*40,120,60+i*45,240); g.stroke(); } });
+  const pool=paint(256,256,g=>{ for(let i=0;i<60;i++){ g.beginPath(); g.arc(128+rr(-70,70),128+rr(-70,70),rr(3,34),0,7); g.fill(); } });
+  const put=(d,w,h,x,y,z,ry,rx=0)=>{ d.geo.push(new THREE.PlaneGeometry(w,h).rotateZ(rx?rr(0,6):0).rotateX(rx).rotateY(ry).translate(x,y,z)); };
+  for(const [z,out] of [[-18,1],[-14,-1],[-4,1],[0,-1],[14,1],[18,-1]]) for(const x0 of [-32,-22,-12,2,12,22]){
+    const f=z+out*.17, ry=out>0?0:Math.PI;
+    if(rnd()<.45) put(words[Math.floor(rnd()*5)],2.6,.65,x0+2,2.45,f,ry);
+    if(rnd()<.5) put(hand,.8,.8,x0+8,2.55,f,ry);
+    if(rnd()<.4) put(claw,1,1,x0+6.8,2.55,f,ry);
+  }
+  for(let z=-24;z<=24;z+=6){ put(claw,2,2,-35.84,1.4,z,Math.PI/2); put(hand,1.4,1.4,35.84,1.5,z,-Math.PI/2); }
+  for(let i=0;i<70;i++){ const x=rr(-34,34), z=[-23,-16,-9,-2,7,16,23][i%7]+rr(-1.5,1.5), r=rr(.5,1.8);
+    put(pool,r,r,x,.02+rnd()*.004,z,0,-Math.PI/2);
+    if(i%4===0) for(let k=1;k<9;k++) put(pool,.35,.35,x+k*.4,.025,z+Math.sin(k)*.15,0,-Math.PI/2);
+  }
+  for(const d of [...words,hand,claw,pool]) if(d.geo.length) school.add(new THREE.Mesh(mergeGeometries(d.geo),d.mat));
+  for(let i=0;i<160;i++){ const l=rr(.3,1.4); box(rr(-35,35),H-l/2,rr(-27,27),.02,l,.02,'#0b0b0b',false); }          // hanging cables
+  for(let i=0;i<60;i++) box(rr(-35,35),.13,rr(-27,27),rr(.25,.45),.26,rr(.2,.35),shade(['#3b2f4a','#5a2a22','#23402f'][i%3],rr(-.05,.05)),false);  // dropped bags
+  for(let i=0;i<50;i++) box(rr(-35,35),.03,rr(-27,27),rr(.5,1.3),.05,rr(.4,1),shade('#6d6a60',rr(-.15,0)),false);   // fallen ceiling tiles
+}
+drawBoxes(school);
   const made={solids,grid:makeGrid(solids)}; solids=keepS; boxList=keepB; return made;
 }
 const maps={ run:{solids,grid,limit:42,spawn:[0,1.6]} };
@@ -1002,7 +1043,7 @@ function animateMonster(dt,speed){
   const w=monState.walk, chase=monState.mode==='chase';
   monster.rotation.y=monState.yaw;
   const tw=Math.random()<.04;
-  mon.jaw.rotation.x+=((chase?.65+Math.sin(w*3)*.2:tw?.5:.08)-mon.jaw.rotation.x)*Math.min(1,dt*9);
+  mon.jaw.rotation.x+=((chase?.95+Math.sin(w*3)*.3:tw?.5:.08)-mon.jaw.rotation.x)*Math.min(1,dt*9);
   mon.head.position.x=chase?(Math.random()-.5)*.07:0;
   mon.head.rotation.y=tw?(Math.random()-.5)*1.8:mon.head.rotation.y*.85;
   monster.rotation.z=chase?Math.sin(w*.5)*.09:0; monster.rotation.x=0;
@@ -1151,7 +1192,7 @@ function effects(dt,dist,monPos){
   black=Math.max(0,black-dt*.6);
   fx.material.uniforms.black.value=Math.min(1,black);
   if(!audio) return;
-  beatT-=dt; breathT-=dt; stepT-=dt;
+  breathe(dt,dist,monPos); beatT-=dt; breathT-=dt; stepT-=dt;
   if(killing) return;
   dreadT-=dt;
   if(dreadT<=0){ dreadT=5+Math.random()*9;
@@ -1164,7 +1205,7 @@ function effects(dt,dist,monPos){
   if(fear>.3 && beatT<=0){ beatT=1.15-.7*fear; thump(62,0,.1+.5*fear); thump(52,.16,.08+.35*fear); }
   if(monPos && dist<26){
     if(stepT<=0){ stepT=monState.mode==='chase'?.4:1; thump(48,0,.9,at(monPos)); }
-    if(breathT<=0){ breathT=3.2; hiss(420,1.5,.5,.7,1.6,at(monPos)); }
+    
   }
 }
 
@@ -1603,7 +1644,7 @@ function rounds(dt){
   // three lamps follow you and flicker as the monster gets close
   const p=player.head, near=[...lamps].sort((a,b)=>a.distanceToSquared(p)-b.distanceToSquared(p));
   for(let i=0;i<3;i++){ const l=lamps['l'+i]; l.position.copy(near[i]).y-=.3;
-    const d=l.position.distanceTo(monster.position); l.intensity=d<9&&Math.random()<.6-d*.05?0:Math.random()<.01?1:5; }
+    const d=l.position.distanceTo(monster.position); l.intensity=d<9&&Math.random()<.6-d*.05?0:Math.random()<.05?0:2.6; }
 }
 function spectate(dt){
   const list=Object.entries(net.peers).filter(([id,a])=>!a.data.d&&id!==R.beast).map(([id,a])=>a.h);
@@ -1613,6 +1654,40 @@ function spectate(dt){
   if(o===monster) back.negate();
   const want=o.position.clone().addScaledVector(back,1.6); want.y=o===monster?2.3:o.position.y+.45;
   player.head.lerp(want,Math.min(1,dt*5)); player.vel.set(0,0,0); player.holding=false; syncRig();
+}
+
+let br=null, brT=0, scareT=25, scareOn=0, face=null, faceLight=null;
+function breathe(dt,dist,pos){
+  if(!br){
+    const n=audio.createBufferSource(); n.buffer=noiseBuf; n.loop=true;
+    const f=audio.createBiquadFilter(); f.type='bandpass'; f.Q.value=1.3;
+    const o=audio.createOscillator(); o.type='sawtooth'; o.frequency.value=48;
+    const lp=audio.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=260;
+    const ng=audio.createGain(), og=audio.createGain(), p=at(V()); ng.gain.value=og.gain.value=0; p.refDistance=4;
+    n.connect(f).connect(ng).connect(p); o.connect(lp).connect(og).connect(p); n.start(); o.start();
+    br={f,ng,og,p,o};
+  }
+  const t=audio.currentTime, on=pos&&dist<30&&!killing;
+  brT=(brT+dt*(monState.mode==='chase'?1.5:.55))%1;
+  const inh=brT<.4, e=Math.max(0,Math.sin(Math.PI*(inh?brT/.4:(brT-.4)/.6)));
+  br.f.frequency.setTargetAtTime(inh?1100:380,t,.05);
+  br.ng.gain.setTargetAtTime(on?e*(inh?1.2:2.2):0,t,.04);
+  br.og.gain.setTargetAtTime(on&&!inh?e*.9:0,t,.04);
+  br.o.frequency.setTargetAtTime(40+Math.random()*22,t,.02);
+  if(on){ br.p.positionX.value=pos.x; br.p.positionY.value=2; br.p.positionZ.value=pos.z; }
+}
+function scare(dt){               // its face, suddenly in yours
+  if(!face){ face=mon.head.clone(true); face.visible=false; scene.add(face); faceLight=new THREE.PointLight('#ff2010',0,3,1.5); scene.add(faceLight); }
+  const ok=!killing&&!ghost&&!net.amBeast&&!inShack(player.head,.3);
+  if(scareOn>0){
+    scareOn-=dt; const near=.95-(.55-scareOn)*.45;
+    face.position.set((Math.random()-.5)*.05,(Math.random()-.5)*.05,-near).applyQuaternion(headWorldQ).add(player.head);
+    face.quaternion.copy(headWorldQ); faceLight.position.copy(player.head); faceLight.intensity=4;
+    face.visible=scareOn>0&&ok; if(scareOn<=0) faceLight.intensity=0;
+    return;
+  }
+  face.visible=false; faceLight.intensity=0;
+  if(ok&&(scareT-=dt)<=0){ scareT=40+Math.random()*50; scareOn=.55; screech(player.head); thump(80,0,1); hands.forEach(h=>haptic(h,1,300)); }
 }
 
 /* ───────────────────────── ONE FRAME OF PLAY ───────────────────────── */
@@ -1665,7 +1740,7 @@ function step(dt){
   // the player picked as monster sees in a dim red instead of by lamp
   const beastView=net.amBeast;
   if(beastView) power=0;
-  scene.fog.far=beastView?30:22;
+  scene.fog.far=beastView?30:(mode==='school'?16:18);
   beam.color.set('#fff0d0');
   if(!beastView) scene.background=SKY, scene.fog.color.copy(SKY);
   else scene.background=BEAST_SKY, scene.fog.color.copy(BEAST_SKY);
@@ -1675,7 +1750,7 @@ function step(dt){
   cap.userData.shell.visible=!(wearing.cap||wearing.crown);
   cap.userData.lens.visible=lightOn;
   aimLight(player.head,headWorldQ,power);
-  net.update(dt); rounds(dt); hud.visible=mode==='school';
+  net.update(dt); rounds(dt); scare(dt); hud.visible=mode==='school';
   effects(dt,dist,monPos);
   fx.material.uniforms.fear.value=mode==='school'&&R.n&&!R.over&&now()-R.at>150000?.4:0;
   listen(player.head,headWorldQ);
@@ -1728,7 +1803,7 @@ async function enter(which){
     const session=await navigator.xr.requestSession('immersive-vr',{ optionalFeatures:['local-floor','bounded-floor'] });
     setMode(which);
     player.ready=false;
-    session.addEventListener('end',()=>{ menu.style.display='block'; rig.position.set(0,0,0); rig.quaternion.identity(); net.leave(); setMode('run'); });
+    session.addEventListener('end',()=>{ menu.style.display='block'; rig.position.set(0,0,0); rig.quaternion.identity(); net.leave(); setMode('run'); audio?.suspend(); });
     await renderer.xr.setSession(session);
     menu.style.display='none';
     net.join(which);
