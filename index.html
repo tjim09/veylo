@@ -1,344 +1,385 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VEYLO</title>
-<script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
-<style>
-body { margin:0; font-family:Arial; overflow:hidden; }
-#menu {
- position:fixed; inset:0; z-index:20; background:#080d09;
- color:white; display:flex; flex-direction:column;
- justify-content:center; align-items:center; text-align:center;
-}
-#menu h1 { font-size:65px; letter-spacing:12px; }
-button { padding:12px 18px; margin:5px; border:0; border-radius:6px; font-weight:bold; }
-#enter { background:#b8e6c2; font-size:20px; padding:17px 35px; }
-#colors {
- display:none; position:fixed; bottom:12px; left:0; right:0;
- z-index:15; text-align:center; color:white;
- text-shadow:1px 1px 4px black;
-}
-#status {
- position:fixed; top:12px; left:0; right:0; z-index:15;
- text-align:center; color:white; text-shadow:2px 2px 5px black;
- pointer-events:none; font-weight:bold;
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VEYLO</title>
+  <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+
+  <style>
+    body { margin: 0; background: #090b08; font-family: Arial; }
+    #menu {
+      position: fixed; z-index: 10; inset: 0;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      color: white; background: #10130eeF;
+      text-align: center;
+    }
+    #menu h1 { font-size: 55px; letter-spacing: 12px; }
+    #menu button, .color {
+      padding: 13px 24px; margin: 6px;
+      border: 0; border-radius: 7px;
+      background: #64734c; color: white;
+      font-size: 17px;
+    }
+    #colors {
+      position: fixed; z-index: 5; left: 12px; top: 12px;
+      display: none;
+    }
+    #status {
+      position: fixed; z-index: 5; bottom: 12px;
+      left: 12px; color: white; font-size: 13px;
+    }
+  </style>
 </head>
+
 <body>
+  <div id="menu">
+    <h1>VEYLO</h1>
+    <p>Enter the forest.</p>
+    <button id="play">ENTER VEYLO</button>
+    <p>Use your controllers to move by pushing off surfaces.</p>
+  </div>
 
-<div id="menu">
- <h1>VEYLO</h1>
- <p>THE FOREST IS NOT EMPTY.</p>
- <p>Something is waiting outside.</p>
- <button id="enter" onclick="startGame()">ENTER THE SHACK</button>
- <p>Early development prototype</p>
-</div>
+  <div id="colors">
+    <button class="color" data-color="#8a593c">Brown</button>
+    <button class="color" data-color="#252525">Black</button>
+    <button class="color" data-color="#b7b7b7">Gray</button>
+    <button class="color" data-color="#b9a6a0">Pink</button>
+  </div>
 
-<div id="status"></div>
+  <div id="status">VEYLO • Loading</div>
 
-<div id="colors">
- <div>VEYLO COLOR STATION</div>
- <button style="background:#75452c" onclick="setColor('#75452c')">BROWN</button>
- <button style="background:#252525;color:white" onclick="setColor('#252525')">BLACK</button>
- <button style="background:#b8b8b8" onclick="setColor('#b8b8b8')">GRAY</button>
- <button style="background:#a13e36;color:white" onclick="setColor('#a13e36')">RED</button>
- <button style="background:#426a9c;color:white" onclick="setColor('#426a9c')">BLUE</button>
- <button style="background:#5b873e;color:white" onclick="setColor('#5b873e')">GREEN</button>
-</div>
+  <a-scene
+    renderer="antialias: true; colorManagement: true"
+    background="color: #17130f"
+    vr-mode-ui="enabled: true"
+    webxr="optionalFeatures: local-floor, bounded-floor">
 
-<a-scene
- background="color:#111a14"
- fog="type:exponential;color:#111a14;density:0.018"
- vr-mode-ui="enabled:true">
+    <a-assets>
+      <a-mixin id="wood" material="color: #493021; roughness: 1"></a-mixin>
+    </a-assets>
 
- <a-light type="ambient" color="#829080" intensity="0.6"></a-light>
- <a-light type="directional" position="-5 10 5" intensity="0.6"></a-light>
- <a-sky color="#111a14"></a-sky>
+    <a-entity light="type: ambient; intensity: 0.55"></a-entity>
+    <a-entity light="type: directional; intensity: 0.7"
+              position="-4 8 3"></a-entity>
 
- <!-- FOREST FLOOR -->
- <a-plane rotation="-90 0 0" width="180" height="180" color="#263323"></a-plane>
- <a-plane position="0 0.02 -25" rotation="-90 0 0"
- width="5" height="65" color="#49402e"></a-plane>
+    <!-- WORLD -->
+    <a-plane rotation="-90 0 0" width="250" height="250"
+             color="#30291f" material="roughness: 1"></a-plane>
 
- <!-- SHACK -->
- <a-entity>
-  <a-box position="0 0 4" width="8" height="0.25" depth="8" color="#55402d"></a-box>
-  <a-box position="-4 2.5 4" width="0.3" height="5" depth="8" color="#493523"></a-box>
-  <a-box position="4 2.5 4" width="0.3" height="5" depth="8" color="#493523"></a-box>
-  <a-box position="0 2.5 8" width="8" height="5" depth="0.3" color="#493523"></a-box>
-  <a-box position="-2.65 2.5 0" width="2.7" height="5" depth="0.3" color="#493523"></a-box>
-  <a-box position="2.65 2.5 0" width="2.7" height="5" depth="0.3" color="#493523"></a-box>
-  <a-box position="0 5.1 4" width="8.5" height="0.35" depth="8.5" color="#30251e"></a-box>
-  <a-light type="point" position="0 3.7 4" color="#ffc879" intensity="1" distance="13"></a-light>
+    <!-- SHACK -->
+    <a-box position="0 1.5 -3" width="8" height="3"
+           depth="0.25" color="#39271b"></a-box>
+    <a-box position="-3.9 1.5 0" width="0.25" height="3"
+           depth="6" color="#39271b"></a-box>
+    <a-box position="3.9 1.5 0" width="0.25" height="3"
+           depth="6" color="#39271b"></a-box>
+    <a-box position="0 3 -3" width="8" height="0.25"
+           depth="6" color="#241a13"></a-box>
 
-  <!-- MIRROR -->
-  <a-box position="-3.65 2.4 3" width="0.08" height="3.2" depth="1.7"
-  color="#8ca6a9" metalness="0.85" roughness="0.12"></a-box>
-  <a-text value="YOUR VEYL" position="-3.5 4.3 3"
-  rotation="0 90 0" color="white" width="4"></a-text>
+    <!-- COLOR STATION -->
+    <a-box position="-2 0.9 -1.5" width="1.5" height="1.8"
+           depth="1" color="#151713"></a-box>
+    <a-box position="-2 1.85 -1.5" width="1.8" height="0.12"
+           depth="1.2" color="#68725a"></a-box>
 
-  <!-- COLOR STATION -->
-  <a-box position="2.6 0.8 5" width="1.4" height="1.6" depth="1.1" color="#453c31"></a-box>
-  <a-box position="2.6 1.65 5" width="1.6" height="0.15" depth="1.2" color="#9caa9a"></a-box>
-  <a-text value="COLOR STATION" position="2.6 2 4.35"
-  align="center" color="white" width="4"></a-text>
- </a-entity>
+    <!-- MIRROR -->
+    <a-box position="2 1.5 -2.7" width="1.5" height="2.2"
+           depth="0.08" color="#8c9a92"
+           material="metalness: 0.6; roughness: 0.15"></a-box>
 
- <!-- FOREST -->
- <a-entity id="forest"></a-entity>
+    <!-- FOREST -->
+    <a-entity id="forest"></a-entity>
 
- <!-- MONSTER -->
- <a-entity id="monster" position="0 0 -32">
-  <a-box position="0 2.6 0" width="2.3" height="3.8" depth="1.5" color="#080b09"></a-box>
-  <a-sphere position="0 5 0" radius="1.15" color="#050706"></a-sphere>
-  <a-sphere position="-0.43 5.1 0.92" radius="0.15" color="#d9ffb2" emissive="#aaff77"></a-sphere>
-  <a-sphere position="0.43 5.1 0.92" radius="0.15" color="#d9ffb2" emissive="#aaff77"></a-sphere>
-  <a-box position="-1.6 2.6 0" width="0.55" height="3.7" depth="0.6" color="#080b09"></a-box>
-  <a-box position="1.6 2.6 0" width="0.55" height="3.7" depth="0.6" color="#080b09"></a-box>
-  <a-box position="-0.65 0.7 0" width="0.65" height="1.6" depth="0.8" color="#080b09"></a-box>
-  <a-box position="0.65 0.7 0" width="0.65" height="1.6" depth="0.8" color="#080b09"></a-box>
- </a-entity>
+    <!-- MONSTER -->
+    <a-entity id="monster" position="0 0 -28">
+      <a-box position="0 1.8 0" width="1.6" height="2.8"
+             depth="0.9" color="#100d0c"></a-box>
+      <a-box position="0 3.5 0" width="1.2" height="1.2"
+             depth="1" color="#100d0c"></a-box>
+      <a-sphere position="-0.3 3.65 -0.52" radius="0.1"
+                color="#e52a19" material="emissive: #a4140b"></a-sphere>
+      <a-sphere position="0.3 3.65 -0.52" radius="0.1"
+                color="#e52a19" material="emissive: #a4140b"></a-sphere>
+      <a-box position="-0.8 0.9 0" width="0.35" height="1.8"
+             depth="0.4" color="#100d0c"></a-box>
+      <a-box position="0.8 0.9 0" width="0.35" height="1.8"
+             depth="0.4" color="#100d0c"></a-box>
+    </a-entity>
 
- <!-- PLAYER RIG -->
- <a-entity id="player" position="0 0 5">
-  <a-camera id="camera" position="0 1.6 0" look-controls></a-camera>
+    <!-- PLAYER RIG -->
+    <a-entity id="rig" position="0 0 1">
+      <a-camera id="camera" position="0 0 0"
+                look-controls="enabled: true"></a-camera>
 
-  <!-- VEYL BODY -->
-  <a-entity id="avatar">
-   <a-box position="0 0.85 -0.15" width="0.85" height="1.1" depth="0.65" color="#75452c" id="body"></a-box>
-   <a-box position="0.48 0.9 -0.15" width="0.2" height="0.4" depth="0.25" color="#75452c" id="fur1"></a-box>
-   <a-box position="-0.48 0.9 -0.15" width="0.2" height="0.4" depth="0.25" color="#75452c" id="fur2"></a-box>
-   <a-box position="0 1.35 -0.15" width="0.25" height="0.25" depth="0.3" color="#75452c" id="fur3"></a-box>
-   <a-box position="0.3 0.45 -0.15" width="0.22" height="0.3" depth="0.2" color="#75452c" id="fur4"></a-box>
-   <a-box position="-0.3 0.45 -0.15" width="0.22" height="0.3" depth="0.2" color="#75452c" id="fur5"></a-box>
-  </a-entity>
+      <a-entity id="leftController"
+                tracked-controls="hand: left"
+                veylo-hand="side: left">
+      </a-entity>
 
-  <!-- LEFT HAND -->
-  <a-entity id="leftHand" tracked-controls="hand:left">
-   <!-- Bare palm -->
-   <a-box id="leftPalm" position="0 -0.015 0"
-    width="0.16" height="0.22" depth="0.045"
-    color="#b87965" roughness="0.9"></a-box>
-   <!-- Fingers -->
-   <a-entity id="leftFingers">
-    <a-box position="-0.06 -0.15 0" width="0.035" height="0.13" depth="0.035" color="#b87965"></a-box>
-    <a-box position="-0.02 -0.17 0" width="0.035" height="0.16" depth="0.035" color="#b87965"></a-box>
-    <a-box position="0.02 -0.17 0" width="0.035" height="0.16" depth="0.035" color="#b87965"></a-box>
-    <a-box position="0.06 -0.15 0" width="0.035" height="0.13" depth="0.035" color="#b87965"></a-box>
-    <a-box position="-0.12 -0.015 0" rotation="0 0 -35" width="0.04" height="0.12" depth="0.04" color="#b87965"></a-box>
-   </a-entity>
-   <!-- Fur on back of palm -->
-   <a-box id="leftFurBack" position="0 0.01 -0.03" width="0.17" height="0.2" depth="0.025" color="#75452c"></a-box>
-   <!-- Fur strips along finger tops -->
-   <a-box id="leftFur1" position="-0.06 -0.15 -0.022" width="0.038" height="0.12" depth="0.018" color="#75452c"></a-box>
-   <a-box id="leftFur2" position="-0.02 -0.17 -0.022" width="0.038" height="0.15" depth="0.018" color="#75452c"></a-box>
-   <a-box id="leftFur3" position="0.02 -0.17 -0.022" width="0.038" height="0.15" depth="0.018" color="#75452c"></a-box>
-   <a-box id="leftFur4" position="0.06 -0.15 -0.022" width="0.038" height="0.12" depth="0.018" color="#75452c"></a-box>
-  </a-entity>
+      <a-entity id="rightController"
+                tracked-controls="hand: right"
+                veylo-hand="side: right">
+      </a-entity>
+    </a-entity>
 
-  <!-- RIGHT HAND -->
-  <a-entity id="rightHand" tracked-controls="hand:right">
-   <a-box id="rightPalm" position="0 -0.015 0"
-    width="0.16" height="0.22" depth="0.045"
-    color="#b87965" roughness="0.9"></a-box>
-   <a-entity>
-    <a-box position="-0.06 -0.15 0" width="0.035" height="0.13" depth="0.035" color="#b87965"></a-box>
-    <a-box position="-0.02 -0.17 0" width="0.035" height="0.16" depth="0.035" color="#b87965"></a-box>
-    <a-box position="0.02 -0.17 0" width="0.035" height="0.16" depth="0.035" color="#b87965"></a-box>
-    <a-box position="0.06 -0.15 0" width="0.035" height="0.13" depth="0.035" color="#b87965"></a-box>
-    <a-box position="-0.12 -0.015 0" rotation="0 0 -35" width="0.04" height="0.12" depth="0.04" color="#b87965"></a-box>
-   </a-entity>
-   <a-box id="rightFurBack" position="0 0.01 -0.03" width="0.17" height="0.2" depth="0.025" color="#75452c"></a-box>
-   <a-box position="-0.06 -0.15 -0.022" width="0.038" height="0.12" depth="0.018" color="#75452c"></a-box>
-   <a-box position="-0.02 -0.17 -0.022" width="0.038" height="0.15" depth="0.018" color="#75452c"></a-box>
-   <a-box position="0.02 -0.17 -0.022" width="0.038" height="0.15" depth="0.018" color="#75452c"></a-box>
-   <a-box position="0.06 -0.15 -0.022" width="0.038" height="0.12" depth="0.018" color="#75452c"></a-box>
-  </a-entity>
- </a-entity>
-</a-scene>
+    <script>
+      // Build a hand with a shaped palm, three fingers and one thumb.
+      AFRAME.registerComponent('veylo-hand', {
+        schema: { side: { default: 'right' } },
 
-<script>
-const scene = document.querySelector("a-scene");
-const forest = document.querySelector("#forest");
-const player = document.querySelector("#player");
-const camera = document.querySelector("#camera");
-const monster = document.querySelector("#monster");
-const warning = document.querySelector("#status");
+        init: function () {
+          const root = this.el.object3D;
+          const side = this.data.side === 'right' ? 1 : -1;
 
-let playing = false;
-let monsterX = 0;
-let monsterZ = -32;
-let wander = 1;
-let lastTime = 0;
-let previousHands = {};
-let pushVelocity = new THREE.Vector3();
-let solids = [];
+          const skin = new THREE.MeshStandardMaterial({
+            color: '#936044', roughness: 0.92
+          });
+          const fur = new THREE.MeshStandardMaterial({
+            color: '#493021', roughness: 1
+          });
 
-function startGame() {
- document.querySelector("#menu").style.display = "none";
- document.querySelector("#colors").style.display = "block";
- playing = true;
-}
+          function capsuleBetween(parent, a, b, radius, material) {
+            const start = new THREE.Vector3(...a);
+            const end = new THREE.Vector3(...b);
+            const direction = new THREE.Vector3().subVectors(end, start);
+            const length = direction.length();
 
-function setColor(color) {
- ["body","fur1","fur2","fur3","fur4","fur5",
-  "leftFurBack","rightFurBack",
-  "leftFur1","leftFur2","leftFur3","leftFur4"].forEach(id => {
-  const el = document.getElementById(id);
-  if (el) el.setAttribute("color", color);
- });
- document.querySelectorAll("#rightHand a-box").forEach(el => {
-  if (el.id !== "rightPalm") el.setAttribute("color",color);
- });
- document.querySelectorAll("#leftHand a-box").forEach(el => {
-  if (el.id !== "leftPalm") el.setAttribute("color",color);
- });
-}
+            const mesh = new THREE.Mesh(
+              new THREE.CylinderGeometry(radius * 0.78, radius, length, 8),
+              material
+            );
+            mesh.position.copy(start).add(end).multiplyScalar(0.5);
+            mesh.quaternion.setFromUnitVectors(
+              new THREE.Vector3(0, 1, 0), direction.normalize()
+            );
+            parent.add(mesh);
 
-// Shack wall collision areas
-solids.push(
- {minX:-4.15,maxX:-3.85,minY:0,maxY:5,minZ:0,maxZ:8},
- {minX:3.85,maxX:4.15,minY:0,maxY:5,minZ:0,maxZ:8},
- {minX:-4,maxX:4,minY:0,maxY:5,minZ:7.85,maxZ:8.15},
- {minX:-4,maxX:-1.3,minY:0,maxY:5,minZ:-0.15,maxZ:0.15},
- {minX:1.3,maxX:4,minY:0,maxY:5,minZ:-0.15,maxZ:0.15}
-);
+            const joint = new THREE.Mesh(
+              new THREE.SphereGeometry(radius * 0.9, 8, 6), material
+            );
+            joint.position.copy(end);
+            parent.add(joint);
+          }
 
-// Forest and tree collision
-for(let i=0;i<115;i++){
- const x=(Math.random()-0.5)*110;
- const z=-5-Math.random()*100;
- if(Math.abs(x)<4) continue;
- const h=5+Math.random()*5;
+          // Palm: rounded custom shape, not a rectangular box.
+          const palmShape = new THREE.Shape();
+          palmShape.moveTo(-0.34, -0.25);
+          palmShape.quadraticCurveTo(-0.4, 0, -0.3, 0.32);
+          palmShape.quadraticCurveTo(-0.25, 0.43, -0.12, 0.38);
+          palmShape.lineTo(0.12, 0.38);
+          palmShape.quadraticCurveTo(0.3, 0.43, 0.34, 0.2);
+          palmShape.lineTo(0.34, -0.22);
+          palmShape.quadraticCurveTo(0.28, -0.4, 0, -0.4);
+          palmShape.quadraticCurveTo(-0.3, -0.4, -0.34, -0.25);
 
- const trunk=document.createElement("a-box");
- trunk.setAttribute("position",`${x} ${h/2} ${z}`);
- trunk.setAttribute("width","0.8");
- trunk.setAttribute("height",h);
- trunk.setAttribute("depth","0.8");
- trunk.setAttribute("color","#423326");
+          const palmGeometry = new THREE.ExtrudeGeometry(
+            palmShape, { depth: 0.12, bevelEnabled: true,
+              bevelSegments: 2, steps: 1, bevelSize: 0.035,
+              bevelThickness: 0.035 }
+          );
 
- const leaves=document.createElement("a-box");
- leaves.setAttribute("position",`${x} ${h+1.5} ${z}`);
- leaves.setAttribute("width","4");
- leaves.setAttribute("height","4");
- leaves.setAttribute("depth","4");
- leaves.setAttribute("color","#14271a");
+          const palm = new THREE.Mesh(palmGeometry, skin);
+          palm.position.z = -0.06;
+          root.add(palm);
 
- forest.appendChild(trunk);
- forest.appendChild(leaves);
+          // Back-of-hand fur patch.
+          const furBack = new THREE.Mesh(
+            new THREE.ShapeGeometry(palmShape), fur
+          );
+          furBack.position.z = 0.185;
+          root.add(furBack);
 
- solids.push({
-  minX:x-0.55,maxX:x+0.55,minY:0,maxY:h,
-  minZ:z-0.55,maxZ:z+0.55
- });
-}
+          // Three long fingers, each with visible joints.
+          const fingerBases = [-0.22, 0, 0.22];
+          const fingerLengths = [0.65, 0.78, 0.68];
 
-function handTouchesFloor(worldPos) {
- return worldPos.y < 0.38;
-}
+          fingerBases.forEach((x, i) => {
+            const length = fingerLengths[i];
+            const base = [x, 0.28, 0.07];
+            const middle = [x * 1.12, 0.28 + length * 0.55, 0.07];
+            const tip = [x * 1.2, 0.28 + length, 0.07];
 
-function collidesWithWorld(x,z) {
- const radius=0.4;
- for(const b of solids) {
-  if(x+radius>b.minX && x-radius<b.maxX &&
-     z+radius>b.minZ && z-radius<b.maxZ) return true;
- }
- return false;
-}
+            capsuleBetween(root, base, middle, 0.075, skin);
+            capsuleBetween(root, middle, tip, 0.058, skin);
 
-// Gorilla-style hand push prototype
-function moveWithHands(time,delta) {
- if(!playing || !scene.is("vr-mode")) {
-  previousHands={};
-  return;
- }
+            // Fur along the top of each finger.
+            capsuleBetween(root,
+              [base[0], base[1] + 0.02, 0.125],
+              [middle[0], middle[1] + 0.02, 0.125],
+              0.027, fur);
+            capsuleBetween(root,
+              [middle[0], middle[1] + 0.02, 0.125],
+              [tip[0], tip[1] - 0.03, 0.125],
+              0.022, fur);
+          });
 
- const hands=[
-  document.querySelector("#leftHand"),
-  document.querySelector("#rightHand")
- ];
+          // Thumb: on the inside edge, angled outwards.
+          const thumbBase = [-side * 0.29, -0.03, 0.08];
+          const thumbMiddle = [-side * 0.55, 0.12, 0.08];
+          const thumbTip = [-side * 0.66, 0.35, 0.08];
 
- let push=new THREE.Vector3();
+          capsuleBetween(root, thumbBase, thumbMiddle, 0.09, skin);
+          capsuleBetween(root, thumbMiddle, thumbTip, 0.065, skin);
 
- hands.forEach((hand,i)=>{
-  if(!hand.object3D.visible) return;
+          capsuleBetween(root,
+            [thumbBase[0], thumbBase[1], 0.14],
+            [thumbMiddle[0], thumbMiddle[1], 0.14],
+            0.03, fur);
+          capsuleBetween(root,
+            [thumbMiddle[0], thumbMiddle[1], 0.14],
+            [thumbTip[0], thumbTip[1], 0.14],
+            0.022, fur);
+        }
+      });
 
-  const worldPos=new THREE.Vector3();
-  hand.object3D.getWorldPosition(worldPos);
+      // Forest generation.
+      const forest = document.querySelector('#forest');
 
-  const localPos=hand.object3D.position.clone();
-  const old=previousHands[i];
-  previousHands[i]=localPos.clone();
+      for (let i = 0; i < 100; i++) {
+        const x = (Math.random() - 0.5) * 100;
+        const z = -8 - Math.random() * 90;
 
-  if(!old || !handTouchesFloor(worldPos)) return;
+        if (Math.abs(x) < 6 && z > -12) continue;
 
-  const movement=localPos.clone().sub(old);
-  movement.y=0;
-  movement.negate();
-  push.add(movement);
- });
+        const tree = document.createElement('a-entity');
+        tree.setAttribute('position', `${x} 0 ${z}`);
 
- const dt=Math.min(delta/16.67,2);
- pushVelocity.addScaledVector(push,1.5);
- pushVelocity.multiplyScalar(Math.pow(0.88,dt));
+        const trunk = document.createElement('a-cylinder');
+        trunk.setAttribute('radius', '0.35');
+        trunk.setAttribute('height', '4');
+        trunk.setAttribute('position', '0 2 0');
+        trunk.setAttribute('color', '#39251a');
+        tree.appendChild(trunk);
 
- const nextX=player.object3D.position.x+pushVelocity.x*dt;
- const nextZ=player.object3D.position.z+pushVelocity.z*dt;
+        const top = document.createElement('a-box');
+        top.setAttribute('width', '2.8');
+        top.setAttribute('height', '2.5');
+        top.setAttribute('depth', '2.8');
+        top.setAttribute('position', '0 4.5 0');
+        top.setAttribute('color', '#263b27');
+        tree.appendChild(top);
 
- if(!collidesWithWorld(nextX,nextZ)) {
-  player.object3D.position.x=nextX;
-  player.object3D.position.z=nextZ;
- } else {
-  pushVelocity.set(0,0,0);
- }
-}
+        forest.appendChild(tree);
+      }
 
-// Monster AI
-function updateMonster(time) {
- if(!playing || time-lastTime<50) return;
- lastTime=time;
+      // Controller-based push locomotion.
+      AFRAME.registerComponent('veylo-movement', {
+        tick: function (time, delta) {
+          if (!this.el.sceneEl.is('vr-mode')) return;
 
- const p=player.object3D.position;
- const dx=p.x-monsterX;
- const dz=p.z-monsterZ;
- const distance=Math.sqrt(dx*dx+dz*dz);
+          const rig = document.querySelector('#rig');
+          const left = document.querySelector('#leftController');
+          const right = document.querySelector('#rightController');
 
- let speed=0.055;
- if(distance<35) {
-  speed=0.12;
-  if(distance>2) {
-   monsterX+=dx/distance*speed;
-   monsterZ+=dz/distance*speed;
-  }
-  warning.textContent=distance<12?"IT SEES YOU. RUN!":
-   distance<24?"SOMETHING IS FOLLOWING YOU...":"";
- } else {
-  monsterX+=wander*speed;
-  if(Math.abs(monsterX)>20) wander*=-1;
-  warning.textContent="";
- }
- monster.object3D.position.set(monsterX,0,monsterZ);
- monster.object3D.rotation.y=Math.atan2(dx,dz);
-}
+          if (!left.components['tracked-controls'] ||
+              !right.components['tracked-controls']) return;
 
-scene.addEventListener("loaded",()=>{
- scene.addEventListener("enter-vr",()=>{
-  camera.setAttribute("position","0 0 0");
-  warning.textContent="VEYLO";
- });
- scene.addEventListener("exit-vr",()=>{
-  camera.setAttribute("position","0 1.6 0");
-  warning.textContent="";
- });
- scene.addEventListener("tick",(time,delta)=>{
-  moveWithHands(time,delta);
-  updateMonster(time);
- });
-});
-</script>
+          const hands = [left, right];
+          const previous = this.previous || [null, null];
+          const rigPosition = rig.object3D.position;
+
+          let push = new THREE.Vector3();
+
+          hands.forEach((hand, index) => {
+            const controller = hand.components['tracked-controls'];
+            if (!controller.controller) return;
+
+            const p = hand.object3D.position.clone();
+
+            if (previous[index]) {
+              const movement = p.clone().sub(previous[index]);
+
+              // Push off the floor when the controller is close to it.
+              if (p.y < 0.32) {
+                push.x -= movement.x * 1.8;
+                push.y -= movement.y * 1.1;
+                push.z -= movement.z * 1.8;
+              }
+
+              // Push off nearby walls and tree trunks.
+              const worldX = rigPosition.x + p.x;
+              const worldZ = rigPosition.z + p.z;
+
+              const obstacles = [
+                {x: -3.9, z: 0, r: 0.5},
+                {x: 3.9, z: 0, r: 0.5}
+              ];
+
+              obstacles.forEach(o => {
+                const dx = worldX - o.x;
+                const dz = worldZ - o.z;
+                const distance = Math.sqrt(dx * dx + dz * dz);
+
+                if (distance < o.r + 0.2) {
+                  push.x -= movement.x * 1.6;
+                  push.z -= movement.z * 1.6;
+                }
+              });
+            }
+
+            previous[index] = p;
+          });
+
+          this.previous = previous;
+
+          const dt = Math.min(delta / 16.67, 2);
+          rigPosition.addScaledVector(push, dt);
+
+          // Gentle friction so movement doesn't continue forever.
+          if (!this.velocity) this.velocity = new THREE.Vector3();
+          this.velocity.addScaledVector(push, dt);
+          this.velocity.multiplyScalar(0.88);
+          rigPosition.addScaledVector(this.velocity, dt);
+
+          // Keep the player from falling below the ground.
+          if (rigPosition.y < 0) rigPosition.y = 0;
+        }
+      });
+
+      document.querySelector('a-scene')
+        .setAttribute('veylo-movement', '');
+      
+      // Monster patrol.
+      const monster = document.querySelector('#monster');
+      let monsterDirection = 1;
+
+      setInterval(() => {
+        const p = monster.object3D.position;
+        p.x += monsterDirection * 0.12;
+        if (p.x > 8 || p.x < -8) monsterDirection *= -1;
+      }, 120);
+
+      // Start button.
+      document.querySelector('#play').addEventListener('click', () => {
+        document.querySelector('#menu').style.display = 'none';
+        document.querySelector('#colors').style.display = 'block';
+        document.querySelector('#status').textContent =
+          'VEYLO • Ready • Enter VR mode to play';
+      });
+
+      // Change fur color.
+      document.querySelectorAll('.color').forEach(button => {
+        button.addEventListener('click', () => {
+          const color = button.dataset.color;
+          document.querySelectorAll('[veylo-hand]').forEach(hand => {
+            hand.object3D.traverse(object => {
+              if (object.isMesh && object.material &&
+                  object.material.color &&
+                  object.material.color.getHexString() !== '936044') {
+                object.material.color.set(color);
+              }
+            });
+          });
+        });
+      });
+
+      document.querySelector('a-scene').addEventListener('enter-vr', () => {
+        document.querySelector('#status').textContent =
+          'VEYLO • VR ACTIVE • Push off the floor to move';
+      });
+    </script>
+  </a-scene>
 </body>
 </html>
