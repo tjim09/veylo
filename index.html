@@ -33,7 +33,7 @@ window.addEventListener('unhandledrejection',function(ev){veyloError(String(ev.r
 <h1>VEYLO</h1>
 <p>Push the ground, walls and trees with your hands to move. No joystick walking.</p>
 <button id="play" disabled>LOADING…</button>
-<p>Build 6 &nbsp;•&nbsp; B or Y = return to the shack &nbsp;•&nbsp; right stick = snap turn</p>
+<p>Build 7 &nbsp;•&nbsp; right stick = snap turn</p>
 </div>
 
 <script type="module">
@@ -134,11 +134,17 @@ box(0,2.47,0.2, .03,.1,.03,'#111',false);
 box(3.2,0.3,3.1, .7,.6,.7,'#7a5632'); box(2.4,0.2,3.35,.4,.4,.4,'#6a4a2b'); // crates
 box(-2.9,0.18,3.0, 1.5,.36,1.1,'#4a3a2a'); box(-3.35,0.42,3.0,.45,.12,.8,'#8d8470'); // bed
 
-// Color station table and monster switch table
-for (const [tx,w] of [[-2.45,1.5],[2.45,0.7]]){
+// Color station table
+for (const [tx,w] of [[2.45,1.5]]){
 box(tx,0.33,-2.6, w,0.08,0.5,'#4d5a3c');
 for (const dx of [-w/2+.07, w/2-.07]) box(tx+dx,0.145,-2.6,.08,.29,.4,'#2e2418');
 }
+
+// Cosmetic table
+box(-3.65,0.33,-1.0, .5,.08,1.9,'#5a3f6b');
+for (const z of [-1.88,-.12]) box(-3.65,0.145,z,.4,.29,.08,'#2e2418');
+
+box(-3.89,0.66,-1.0, .02,.28,1.9,'#a08a6c',false); // display board
 
 /* Forest */
 const taken = [];
@@ -213,10 +219,9 @@ tex.needsUpdate=true;
 scene.add(mesh); return mesh;
 }
 const titleSign=makeSign(1.7,.32,680,128); titleSign.position.set(0,2.33,-2.885); titleSign.write(['V E Y L O'],72);
-const colorSign=makeSign(1.3,.22,520,88); colorSign.position.set(-2.45,2.0,-2.885); colorSign.write(['TAP A FUR COLOR']);
-const monsterSign=makeSign(1.3,.22,520,88); monsterSign.position.set(2.45,1.0,-2.885);
+const colorSign=makeSign(1.3,.22,520,88); colorSign.position.set(2.45,1.0,-2.885); colorSign.write(['TAP A FUR COLOR']);
 const helpSign=makeSign(1.9,1.05,760,420); helpSign.position.set(3.885,1.1,0.4); helpSign.rotation.y=-Math.PI/2;
-helpSign.write(['HOW TO MOVE','Reach down, touch the floor,','then push BACK and DOWN','Swing both arms to hop','Press a tree and pull down to climb','B / Y = back to shack','Build 6'],38);
+helpSign.write(['HOW TO MOVE','Reach down, touch the floor,','then push BACK and DOWN','Swing both arms to hop','Press a tree and pull down to climb','The shack is safe','Build 7'],38);
 
 /* Mirror */
 const mirror=new Reflector(new THREE.PlaneGeometry(1.7,1.6), { textureWidth:768, textureHeight:768, color:0xb8c4c4 });
@@ -281,11 +286,11 @@ return { hit:false, pos:to.clone() };
 }
 
 /* ───────────────────────── REALISTIC HANDS ───────────────────────── */
-const FUR_COLORS=['#6e452b','#222021','#8d8f93','#d9d2c4','#9c4a26','#41533a'];
+const FUR_COLORS=['#2b282a','#5a3d2a','#73767c','#d9d2c4','#9c4a26','#41533a'];
 let furIndex=0;
-try { furIndex=clamp(+localStorage.getItem('veyloFur')||0,0,FUR_COLORS.length-1); } catch(e){}
+try { furIndex=clamp(+localStorage.getItem('veyloFur2')||0,0,FUR_COLORS.length-1); } catch(e){}
 const furColor=new THREE.Color(FUR_COLORS[furIndex]);
-const SKIN=new THREE.Color('#a56f5c'), SKIN_DARK=new THREE.Color('#5e3830'), SKIN_PINK=new THREE.Color('#b67a68');
+const SKIN=new THREE.Color('#5b4f4c'), SKIN_DARK=new THREE.Color('#221c1b'), SKIN_PINK=new THREE.Color('#71605b');
 
 // s = +1 right hand, -1 left. Local space: fingers point -Z, back of hand +Y.
 function handShape(s){
@@ -303,7 +308,7 @@ const digit=(start,dir,lens,rads)=>{
 const d=V(dir[0]*s,dir[1],dir[2]).normalize();
 const pts=[P(...start)];
 for(const l of lens) pts.push(pts[pts.length-1].clone().addScaledVector(d,l));
-return { pts, rads, dir:d };
+return { pts, rads:rads.map(r=>r*1.13), dir:d }; // thick gorilla fingers
 };
 const digits=[
 digit([-.034,.003,-.036], [-.15,0,-1], [.046,.038,.032], [.0150,.0130,.0112,.0082]),
@@ -489,21 +494,18 @@ const t=addVert(tip, n, I.ids, I.w, 1.35+shadeAmt*.4, SKIN);
 idx.push(a,b,t);
 }
 }
-// curved dark claws
+// flat, grubby gorilla nails
 shape.digits.forEach((dg,di)=>{
 const list=digitBones[di], last=list[list.length-1].index;
 const end=dg.pts[dg.pts.length-1], r=dg.rads[dg.rads.length-1];
-const cone=new THREE.ConeGeometry(r*.55,.02,7,3);
-const cp=cone.attributes.position;
-for(let i=0;i<cp.count;i++){ const t=(cp.getY(i)+.01)/.02; cp.setZ(i, cp.getZ(i)+t*t*.006); }
-cone.computeVertexNormals();
-cone.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, dg.dir));
-const at=end.clone().addScaledVector(dg.dir, r*.7+.005).addScaledVector(dg.up, r*.25);
-cone.translate(at.x,at.y,at.z);
-const start=pos.length/3, claw=new THREE.Color('#2a1d17');
-const nn=cone.attributes.normal;
-for(let i=0;i<cp.count;i++) addVert(V().fromBufferAttribute(cp,i), V().fromBufferAttribute(nn,i), [last,last],1, 0, claw);
-for(const i of cone.index.array) idx.push(start+i);
+const nail=new THREE.SphereGeometry(1,8,6).scale(r*.7,r*.3,r*1.05);
+nail.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,0,-1), dg.dir));
+const at=end.clone().addScaledVector(dg.dir,-r*.1).addScaledVector(dg.up,r*.86);
+nail.translate(at.x,at.y,at.z);
+const start=pos.length/3, ink=new THREE.Color('#0f0c0b');
+const np=nail.attributes.position, nn=nail.attributes.normal;
+for(let i=0;i<np.count;i++) addVert(V().fromBufferAttribute(np,i), V().fromBufferAttribute(nn,i), [last,last],1, 0, ink);
+for(const i of nail.index.array) idx.push(start+i);
 });
 
 const geo=new THREE.BufferGeometry();
@@ -519,7 +521,7 @@ mesh.updateMatrixWorld(true);
 mesh.bind(new THREE.Skeleton(bones));
 mesh.frustumCulled=false;
 
-const group=new THREE.Group(); group.add(mesh); group.scale.setScalar(1.12); scene.add(group);
+const group=new THREE.Group(); group.add(mesh); group.scale.setScalar(1.22); scene.add(group);
 
 const paint=()=>{
 const c=geo.attributes.color, tmp=new THREE.Color(), f=new THREE.Color();
@@ -547,10 +549,11 @@ return { group, paint, pose, mesh };
 }
 
 /* ───────────────────────── YOUR BODY (seen in the mirror) ───────── */
-const furMat=new THREE.MeshLambertMaterial({color:furColor.clone()});
-const paleMat=new THREE.MeshLambertMaterial({color:'#b98d74'});
-const darkMat=new THREE.MeshLambertMaterial({color:'#17100d'});
-const eyeMat=new THREE.MeshBasicMaterial({color:'#f2b84b'});
+const furMat=new THREE.MeshLambertMaterial({color:furColor.clone(), side:THREE.DoubleSide});
+const hideMat=new THREE.MeshLambertMaterial({color:'#4a403e'});
+const darkMat=new THREE.MeshLambertMaterial({color:'#0e0a09'});
+const eyeMat=new THREE.MeshBasicMaterial({color:'#c98a2c'});
+const toothMat=new THREE.MeshLambertMaterial({color:'#c9b77a'});
 function furryBall(rx,ry,rz,hairs){
 const parts=[new THREE.SphereGeometry(1,20,14).scale(rx,ry,rz).toNonIndexed()];
 const pos=[], nor=[], uv=[];
@@ -568,26 +571,49 @@ g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
 parts.push(g);
 return mergeGeometries(parts);
 }
-furMat.side=THREE.DoubleSide;
-const torso=new THREE.Mesh(furryBall(.14,.22,.11,900),furMat); scene.add(torso);
+function part(parent,geo,mat,x,y,z){ const o=new THREE.Mesh(geo,mat); o.position.set(x,y,z); parent.add(o); return o; }
+const ball=(rx,ry,rz)=>new THREE.SphereGeometry(1,14,10).scale(rx,ry,rz);
+
+const torso=new THREE.Group(); scene.add(torso);
+part(torso,furryBall(.21,.19,.15,1300),furMat,0,0,0); // huge chest
+part(torso,furryBall(.14,.13,.12,500),furMat,0,-.15,.07); // gut
+part(torso,ball(.085,.065,.035),hideMat,-.075,.03,-.125); // bare chest
+part(torso,ball(.085,.065,.035),hideMat, .075,.03,-.125);
+part(torso,ball(.09,.11,.05),hideMat,0,-.13,-.055);
+
 const head=new THREE.Group(); scene.add(head);
-{
-const add=(g,m,x,y,z)=>{ const o=new THREE.Mesh(g,m); o.position.set(x,y,z); head.add(o); return o; };
-add(furryBall(.13,.12,.12,800),furMat,0,0,.03);
-add(new THREE.SphereGeometry(.065,14,10).scale(1,.75,1),paleMat,0,-.04,-.085);
-add(new THREE.SphereGeometry(.02,8,6),darkMat,0,-.015,-.148);
+part(head,furryBall(.125,.12,.12,700),furMat,0,0,.035);
+part(head,furryBall(.07,.085,.085,250),furMat,0,.09,.055); // pointy skull
+part(head,ball(.092,.082,.05),hideMat,0,-.01,-.06); // face
+part(head,ball(.115,.03,.045),hideMat,0,.052,-.092).rotation.x=.25; // heavy brow
+part(head,ball(.088,.062,.065),hideMat,0,-.062,-.092); // big muzzle
+part(head,ball(.052,.028,.03),hideMat,0,-.022,-.145); // squashed nose
+part(head,ball(.017,.012,.012),darkMat,-.022,-.022,-.174); // nostrils
+part(head,ball(.02,.015,.012),darkMat,.024,-.025,-.172);
+part(head,new THREE.TorusGeometry(.055,.008,6,16,Math.PI*.8),darkMat,0,-.122,-.138).rotation.z=Math.PI*.1; // frown
+part(head,new THREE.BoxGeometry(.015,.024,.008),toothMat,.022,-.078,-.157).rotation.z=.2; // snaggle tooth
+part(head,ball(.008,.008,.006),hideMat,.058,-.042,-.147); // wart
 for(const s of [-1,1]){
-add(new THREE.SphereGeometry(.022,10,8),eyeMat,s*.05,.025,-.087);
-add(new THREE.SphereGeometry(.009,8,6),darkMat,s*.05,.025,-.108);
-const ear=add(new THREE.ConeGeometry(.048,.16,8),furMat,s*.095,.14,.04); ear.rotation.z=-s*.4;
-const inner=add(new THREE.ConeGeometry(.024,.1,8),paleMat,s*.093,.132,.012); inner.rotation.z=-s*.4;
+part(head,ball(s<0?.017:.013,.012,.01),eyeMat,s*.038,.022,-.108); // uneven beady eyes
+part(head,ball(.006,.007,.004),darkMat,s*.034,.021,-.118);
+part(head,ball(.018,.042,.032),hideMat,s*.128,.0,.02); // little round ears
 }
-head.traverse(o=>o.layers.set(3));
-}
+
+// Gorilla rump, short thick legs and big feet
+const rump=new THREE.Group(); scene.add(rump);
+part(rump,furryBall(.16,.11,.13,600),furMat,0,0,0);
 const limbGeo=new THREE.CylinderGeometry(.8,1,1,10,1);
+const legs=[-1,1].map(side=>{
+const thigh=new THREE.Mesh(limbGeo,furMat), shin=new THREE.Mesh(limbGeo,furMat), foot=new THREE.Group();
+part(foot,ball(.065,.035,.1),hideMat,0,0,0);
+for(let i=-1;i<=1;i++) part(foot,ball(.02,.022,.035),hideMat,i*.035,-.004,-.095);
+scene.add(thigh,shin,foot);
+return {side,thigh,shin,foot};
+});
+
 const arms=[-1,1].map(side=>{
 const upper=new THREE.Mesh(limbGeo,furMat), lower=new THREE.Mesh(limbGeo,furMat);
-const elbow=new THREE.Mesh(new THREE.SphereGeometry(.034,10,8),furMat), shoulder=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),furMat);
+const elbow=new THREE.Mesh(new THREE.SphereGeometry(.058,10,8),furMat), shoulder=new THREE.Mesh(new THREE.SphereGeometry(.095,12,10),furMat);
 scene.add(upper,lower,elbow,shoulder);
 return {side,upper,lower,elbow,shoulder};
 });
@@ -609,9 +635,56 @@ function setFur(i){
 furIndex=i; furColor.set(FUR_COLORS[i]);
 furMat.color.copy(furColor).multiplyScalar(.9);
 hands.forEach(h=>h.paint());
-try{ localStorage.setItem('veyloFur',i); }catch(e){}
+try{ localStorage.setItem('veyloFur2',i); }catch(e){}
 }
 setFur(furIndex);
+
+/* ───────────────────────── COSMETICS ───────────────────────── */
+function badgeTexture(){
+const c=document.createElement('canvas'); c.width=c.height=256;
+const g=c.getContext('2d');
+g.fillStyle='#e8b531'; g.beginPath(); g.arc(128,128,126,0,7); g.fill();
+g.fillStyle='#3a1c10'; g.beginPath(); g.arc(128,128,108,0,7); g.fill();
+g.fillStyle='#ffd766'; g.textAlign='center'; g.textBaseline='middle';
+g.font='bold 40px Arial'; g.fillText('EARLY',128,82); g.fillText('ACCESS',128,128);
+g.font='bold 30px Arial'; g.fillText('★ VEYLO ★',128,180);
+const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const badgeTex=badgeTexture();
+const lam=(color)=>new THREE.MeshLambertMaterial({color, side:THREE.DoubleSide});
+const makeItem={
+badge(){ const g=new THREE.Group(); part(g,new THREE.CircleGeometry(.055,28),new THREE.MeshBasicMaterial({map:badgeTex}),0,0,0).rotation.y=Math.PI; return g; },
+cap(){ const g=new THREE.Group(), m=lam('#b3261e');
+part(g,new THREE.SphereGeometry(.105,16,8,0,Math.PI*2,0,Math.PI/2),m,0,0,0);
+part(g,new THREE.BoxGeometry(.11,.012,.09),m,0,.008,-.13); return g; },
+crown(){ const g=new THREE.Group(), m=lam('#e8b531');
+part(g,new THREE.CylinderGeometry(.075,.07,.04,16,1,true),m,0,0,0);
+for(let i=0;i<6;i++){ const a=i*Math.PI/3; part(g,new THREE.ConeGeometry(.018,.06,4),m,Math.cos(a)*.072,.048,Math.sin(a)*.072); }
+return g; },
+shades(){ const g=new THREE.Group(), m=lam('#08080a');
+for(const s of [-1,1]){ part(g,new THREE.BoxGeometry(.062,.034,.008),m,s*.038,0,0); part(g,new THREE.BoxGeometry(.008,.008,.11),m,s*.072,.008,.055); }
+part(g,new THREE.BoxGeometry(.02,.008,.008),m,0,.01,0); return g; },
+bandana(){ const g=new THREE.Group(), m=lam('#2456a8');
+part(g,new THREE.TorusGeometry(.11,.018,6,20),m,0,0,0).rotation.x=Math.PI/2;
+part(g,new THREE.ConeGeometry(.075,.12,4),m,0,-.055,-.12).rotation.set(Math.PI-.15,0,0); return g; },
+};
+// where each item sits on your body
+const FIT={ badge:[torso,-.08,.05,-.172], cap:[head,0,.135,.01], crown:[head,0,.19,.035], shades:[head,0,.024,-.132], bandana:[head,0,-.135,.0] };
+let wearing={};
+try { wearing=JSON.parse(localStorage.getItem('veyloWear'))||{}; } catch(e){}
+const worn={};
+for(const name in FIT){
+const [parent,x,y,z]=FIT[name];
+worn[name]=makeItem[name](); worn[name].position.set(x,y,z); worn[name].visible=!!wearing[name]; parent.add(worn[name]);
+}
+head.traverse(o=>o.layers.set(3));
+function toggleItem(name){
+wearing[name]=!wearing[name];
+if(wearing[name] && name==='cap') wearing.crown=false; // one hat at a time
+if(wearing[name] && name==='crown') wearing.cap=false;
+for(const n in worn) worn[n].visible=!!wearing[n];
+try{ localStorage.setItem('veyloWear',JSON.stringify(wearing)); }catch(e){}
+}
 
 /* Buttons you slap with your hands */
 const pads=[];
@@ -621,10 +694,15 @@ m.position.set(x,.4,z); scene.add(m);
 pads.push({mesh:m, action, cool:0, r:size});
 return m;
 }
-FUR_COLORS.forEach((c,i)=>pad(-3.05+i*.24,-2.55,c,.085,()=>setFur(i)));
-let monsterOn=true;
-const monsterPad=pad(2.45,-2.55,'#b3261e',.14,()=>{ monsterOn=!monsterOn; monsterPad.material.color.set(monsterOn?'#b3261e':'#3f7d3a'); writeMonsterSign(); resetMonster(); });
-function writeMonsterSign(){ monsterSign.write([monsterOn?'MONSTER: ON (tap)':'MONSTER: OFF (tap)']); }
+FUR_COLORS.forEach((c,i)=>pad(1.85+i*.24,-2.55,c,.085,()=>setFur(i)));
+
+// Cosmetic changing station along the left wall, beside the mirror
+Object.keys(FIT).forEach((name,i)=>{
+const z=-1.72+i*.36;
+pad(-3.55,z,'#b99ad0',.085,()=>toggleItem(name));
+const show=makeItem[name](); show.position.set(-3.8,.66,z); show.rotation.y=-Math.PI/2; show.scale.setScalar(name==='bandana'?.8:1.1); scene.add(show);
+});
+const wearSign=makeSign(1.4,.24,560,96); wearSign.position.set(-3.885,1.15,-1.0); wearSign.rotation.y=Math.PI/2; wearSign.write(['TAP TO WEAR']);
 
 /* ───────────────────────── THE MONSTER ───────────────────────── */
 const monster=new THREE.Group(); scene.add(monster);
@@ -675,7 +753,6 @@ const monState={ mode:'roam', goal:V(), lost:0, think:0, walk:0, yaw:0, stuckTim
 const inShack=(p,m=0)=>p.x>-4-m && p.x<4+m && p.z>-3-m && p.z<4+m;
 function resetMonster(){
 monster.position.set(rr(-12,12),0,-30); monState.mode='roam'; newGoal();
-monster.visible=monsterOn;
 }
 function newGoal(){
 do monState.goal.set(rr(-36,36),0,rr(-36,36)); while(inShack(monState.goal,5));
@@ -700,10 +777,9 @@ if(p.x>s.min[0]&&p.x<s.max[0]&&p.y>s.min[1]&&p.y<s.max[1]&&p.z>s.min[2]&&p.z<s.m
 }
 return true;
 }
-resetMonster(); writeMonsterSign();
+resetMonster();
 
 function updateMonster(dt, player){
-if (!monsterOn) return Infinity;
 const m=monster.position;
 const flat=Math.hypot(player.x-m.x, player.z-m.z);
 const safe=inShack(player,.3);
@@ -793,7 +869,7 @@ if(stepT<=0 && dist<24){ stepT=monState.mode==='chase'?.42:.95; thump(44,0,.5*(1
 
 /* ───────────────────────── PLAYER & ARM LOCOMOTION ───────────────── */
 const HAND_R=.05, HEAD_R=.15, BODY_R=.19, JUMP=1.18, MAX_SPEED=6.2, ARM=1.15;
-const player={ vel:V(), head:V(0,.85,1.6), local:V(0,1.6,0), yaw:0, len:.85, holding:false, history:[], ready:false };
+const player={ vel:V(), head:V(0,.62,1.6), local:V(0,1.6,0), yaw:0, len:.62, holding:false, history:[], ready:false };
 const yawQ=new THREE.Quaternion();
 const toWorld=(local,out)=>out.copy(local).applyQuaternion(yawQ).add(rig.position);
 
@@ -910,7 +986,7 @@ if(player.head.y<-4) respawn();
 
 /* Read the headset and controllers directly from WebXR */
 const rollQ={ left:new THREE.Quaternion().setFromAxisAngle(V(0,0,1), 1.4), right:new THREE.Quaternion().setFromAxisAngle(V(0,0,1),-1.4) };
-let turnReady=true, backWasDown=false;
+let turnReady=true;
 function readInput(frame){
 const ref=renderer.xr.getReferenceSpace(), session=renderer.xr.getSession();
 const vp=frame.getViewerPose(ref); if(!vp) return false;
@@ -918,10 +994,10 @@ const hp=vp.transform.position, ho=vp.transform.orientation;
 player.local.set(hp.x,hp.y,hp.z);
 player.headQuat=new THREE.Quaternion(ho.x,ho.y,ho.z,ho.w);
 const height=hp.y>.4?hp.y:1.6;
-player.len=clamp(height*.53,.4,.85);
+player.len=clamp(height*.38,.32,.62);
 if(!player.ready){ player.ready=true; respawn(); }
 
-const seen={}; let back=false, turn=0;
+const seen={}; let turn=0;
 for(const src of session.inputSources){
 const h=hands.find(h=>h.side===src.handedness); if(!h||!src.gripSpace) continue;
 const gp=frame.getPose(src.gripSpace,ref), rp=frame.getPose(src.targetRaySpace,ref);
@@ -934,7 +1010,6 @@ h.source=src; seen[h.side]=true;
 const pad=src.gamepad;
 if(pad){
 h.trigger=pad.buttons[0]?.value||0; h.grip=pad.buttons[1]?.value||0;
-if(pad.buttons[5]?.pressed) back=true;
 if(h.side==='right') turn=pad.axes[2]||0;
 }
 }
@@ -942,8 +1017,6 @@ for(const h of hands){
 if(seen[h.side] && !h.tracked){ h.pos.copy(toWorld(h.localPos,V())); resolve(h.pos,HAND_R,null); }
 h.tracked=!!seen[h.side];
 }
-if(back && !backWasDown) respawn();
-backWasDown=back;
 if(Math.abs(turn)>.7 && turnReady){
 turnReady=false;
 player.yaw+=turn>0?-Math.PI/4:Math.PI/4;
@@ -963,8 +1036,14 @@ const f=V(0,0,-1).applyQuaternion(headWorldQ);
 if(Math.hypot(f.x,f.z)>.2) bodyYawQ.setFromAxisAngle(UP,Math.atan2(-f.x,-f.z));
 const at=(x,y,z)=>V(x,y,z).applyQuaternion(bodyYawQ).add(player.head);
 head.position.copy(player.head); head.quaternion.copy(headWorldQ);
-const drop=clamp(player.len/.85,.5,1);
-torso.position.copy(at(0,-.44*drop,.11)); torso.quaternion.copy(bodyYawQ); torso.scale.y=drop;
+torso.position.copy(at(0,-.31,.19)); torso.quaternion.copy(bodyYawQ);
+const low=-player.len; // ground level below your eyes
+rump.position.copy(at(0,low+.15,.24)); rump.quaternion.copy(bodyYawQ);
+for(const l of legs){
+const hip=at(l.side*.1,low+.16,.22), knee=at(l.side*.21,low+.2,.02), ankle=at(l.side*.18,low+.05,.1);
+limb(l.thigh,hip,knee,.085); limb(l.shin,knee,ankle,.062);
+l.foot.position.copy(at(l.side*.18,low+.038,.06)); l.foot.quaternion.copy(bodyYawQ);
+}
 
 for(const a of arms){
 const h=hands[a.side<0?0:1];
@@ -978,13 +1057,13 @@ h.group.position.copy(h.pos).add(V(0,0,.04).applyQuaternion(_q.copy(yawQ).multip
 h.pose(h.grip,h.trigger);
 }
 const wrist=V(0,0,.11).applyQuaternion(h.group.quaternion).add(h.group.position);
-const shoulder=at(a.side*.13,-.27*drop,.09);
+const shoulder=at(a.side*.21,-.23,.17);
 const d=V().subVectors(wrist,shoulder), L=Math.max(d.length(),.01), seg=Math.max(.3,L/2);
 const mid=shoulder.clone().addScaledVector(d,.5);
 const pole=V(a.side*.7,-.5,.5).applyQuaternion(bodyYawQ);
 pole.addScaledVector(d,-pole.dot(d)/(L*L)).normalize();
 const elbow=mid.addScaledVector(pole, Math.sqrt(Math.max(0,seg*seg-L*L/4)));
-limb(a.upper,shoulder,elbow,.043); limb(a.lower,elbow,wrist,.033);
+limb(a.upper,shoulder,elbow,.075); limb(a.lower,wrist,elbow,.066);
 a.elbow.position.copy(elbow); a.shoulder.position.copy(shoulder);
 }
 }
@@ -1012,7 +1091,8 @@ h.group.position.set(-.5+h.s*.22,.7,.6);
 h.group.rotation.set(.35,0,-h.s*.5);
 });
 player.head.set(-.5,1.25,1.7);
-head.visible=torso.visible=false;
+head.visible=torso.visible=rump.visible=false;
+legs.forEach(l=>[l.thigh,l.shin,l.foot].forEach(m=>m.visible=false));
 arms.forEach(a=>[a.upper,a.lower,a.elbow,a.shoulder].forEach(m=>m.visible=false));
 fx.visible=false;
 }
@@ -1024,7 +1104,8 @@ addEventListener('pointermove',e=>{ if(!drag) return; look.yaw+=(e.clientX-drag[
 renderer.setAnimationLoop((time,frame)=>{
 const dt=clamp((time-last)/1000, .001, .033); last=time;
 if(renderer.xr.isPresenting && frame){
-head.visible=torso.visible=fx.visible=true;
+head.visible=torso.visible=rump.visible=fx.visible=true;
+legs.forEach(l=>l.thigh.visible=l.shin.visible=l.foot.visible=true);
 if(readInput(frame)){
 // two physics steps per frame keep fast swings from tunnelling
 locomotion(dt/2); locomotion(dt/2);
@@ -1057,7 +1138,7 @@ menu.style.display='none';
 });
 ready();
 
-window.VEYLO={ player, hands, rig, monster, monState, renderer, scene, camera, respawn, setFur, look, get monsterOn(){return monsterOn;}, set monsterOn(v){monsterOn=v; monster.visible=v;}, get fear(){return fear;} };
+window.VEYLO={ player, hands, rig, monster, monState, renderer, scene, camera, respawn, setFur, look, get fear(){return fear;} };
 </script>
 </body>
 </html>
