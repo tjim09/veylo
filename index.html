@@ -37,7 +37,7 @@
   <button id="play2" disabled>LOADING…</button>
   <p><input id="pname" maxlength="12" placeholder="your name"></p>
   <p id="netinfo">Playing solo</p>
-  <p>Build 9 &nbsp;•&nbsp; right stick = snap turn</p>
+  <p>Build 11 &nbsp;•&nbsp; right stick = snap turn</p>
 </div>
 
 <script type="module">
@@ -778,6 +778,51 @@ const mon={ legs:[], arms:[], head:null };
   for(const [x,y,r] of [[-.1,.04,.2],[.1,.04,.2],[-.17,.14,.08],[.19,-.06,.07],[.05,.17,.06]]){ const e=new THREE.Sprite(glow); e.position.set(x,y,.43); e.scale.setScalar(r); mon.head.add(e); }
   for(const arm of mon.arms) for(let f=0;f<4;f++){ const n=add(arm.children[1],new THREE.ConeGeometry(.018,.7,5),tooth,-.1+f*.065,-1.45,.12,Math.PI-.35); n.rotation.z=(f-1.5)*.12; }
 }
+{ // GORILLA BEAST
+  monster.clear(); mon.arms.length=0; mon.legs.length=0;
+  const L=c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide});
+  const fur=L('#1d1714'), hide=L('#3a2b29'), maw=L('#1a0003');
+  const tooth=new THREE.MeshPhongMaterial({color:'#d9c58f',emissive:'#241a0a',shininess:60});
+  const gore=new THREE.MeshPhongMaterial({color:'#560206',emissive:'#1c0000',shininess:120});
+  const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d');
+  for(let i=0;i<90;i++){ const x=Math.random()*256,y=Math.random()*256,r=2+Math.random()**3*24;
+    g.fillStyle=`rgba(${70+Math.random()*60},0,4,.92)`; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.fillRect(x-r*.2,y,r*.4,r*(1+Math.random()*3)); }
+  const stain=new THREE.MeshPhongMaterial({map:new THREE.CanvasTexture(c),alphaTest:.3,transparent:true,shininess:90,emissive:'#140000'});
+  const add=(p,geo,m,x,y,z)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); p.add(o); return o; };
+  const hairy=(p,rx,ry,rz,x,y,z,n=500)=>{ const o=add(p,furryBall(rx/3,ry/3,rz/3,n),fur,x,y,z); o.scale.setScalar(3); return o; };
+  const skin=(p,rx,ry,rz,x,y,z,bloody)=>{ add(p,ball(rx,ry,rz),hide,x,y,z); if(bloody) add(p,ball(rx*1.03,ry*1.03,rz*1.03),stain,x,y,z); };
+  hairy(monster,.78,.66,.55,0,2.05,0,2200); hairy(monster,.6,.5,.5,0,2.5,-.2,900); hairy(monster,.46,.45,.38,0,1.4,-.05);
+  for(const s of [-1,1]) skin(monster,.3,.24,.16,s*.27,2.05,.46,true);
+  skin(monster,.27,.34,.16,0,1.55,.29,true);
+  const hd=new THREE.Group(); hd.position.set(0,2.72,.55); monster.add(hd); mon.head=hd;
+  hairy(hd,.38,.38,.34,0,.03,-.06,900); hairy(hd,.19,.24,.22,0,.3,-.1,250);
+  skin(hd,.29,.25,.17,0,-.04,.2); skin(hd,.34,.085,.14,0,.13,.3); skin(hd,.13,.075,.1,0,-.02,.39,true);
+  for(const s of [-1,1]){
+    add(hd,ball(.034,.02,.02),maw,s*.055,-.025,.485);
+    add(hd,ball(.05,.028,.02),new THREE.MeshBasicMaterial({color:'#ffb000',fog:false}),s*.12,.055,.385);
+    add(hd,ball(.008,.024,.008),maw,s*.12,.055,.406);
+  }
+  const jaw=new THREE.Group(); jaw.position.set(0,-.1,.05); hd.add(jaw); mon.jaw=jaw;
+  skin(jaw,.3,.1,.23,0,-.22,.19,true);
+  const grin=(x,y)=>V(x,y+1.7*x*x,.48-1.9*x*x);        // corners curl up toward the ears
+  const lip=(p,y,dx,dy,dz,m,r)=>{ const pts=[]; for(let i=-8;i<=8;i++) pts.push(grin(i*.04,y).add(V(dx,dy,dz))); add(p,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,r,8),m,0,0,0); };
+  lip(hd,-.19,0,0,-.05,maw,.075); lip(hd,-.13,0,0,0,gore,.018); lip(jaw,-.25,0,.1,-.05,gore,.02);
+  for(let i=-10;i<=10;i++){
+    const x=i*.029, fang=Math.abs(i)===4, l=fang?.13:.055+Math.random()*.03;
+    const up=grin(x,-.14), lo=grin(x+.014,-.245);
+    add(hd,new THREE.ConeGeometry(fang?.022:.015,l,6),tooth,up.x,up.y-l/2,up.z+.01).rotation.x=Math.PI;
+    add(jaw,new THREE.ConeGeometry(fang?.02:.014,l*.8,6),tooth,lo.x,lo.y+.1+l*.4,lo.z-.05);
+    if(i%3===0){ const d=.08+Math.random()*.16; add(jaw,new THREE.ConeGeometry(.012,d,6),gore,x,lo.y+.08-d/2,lo.z).rotation.x=Math.PI; }
+  }
+  for(const s of [-1,1]){
+    const sh=new THREE.Group(); sh.position.set(s*.72,2.3,.05); monster.add(sh); mon.arms.push(sh); sh.rotation.z=s*.1;
+    hairy(sh,.27,.55,.27,0,-.4,0); hairy(sh,.25,.55,.25,s*.04,-1.2,.1);
+    skin(sh,.2,.18,.22,s*.05,-1.75,.2,true);
+    for(let f=0;f<4;f++){ add(sh,ball(.047,.1,.06),hide,s*.05-.13+f*.087,-1.88,.3); add(sh,new THREE.ConeGeometry(.02,.14,5),gore,s*.05-.13+f*.087,-2,.34).rotation.x=Math.PI-.4; }
+    const hip=new THREE.Group(); hip.position.set(s*.34,1.3,-.05); monster.add(hip); mon.legs.push(hip);
+    hairy(hip,.24,.45,.26,0,-.5,0,300); skin(hip,.19,.11,.3,0,-1.18,.12);
+  }
+}
 const monState={ mode:'roam', goal:V(), walk:0, yaw:0, timer:0, path:[], repath:0, gone:0, lost:0 };
 let mode='run', spawn=[0,1.6], shackTime=0;
 const inShack=(p,m=0)=>mode==='run' && p.x>-4-m && p.x<4+m && p.z>-3-m && p.z<4+m;
@@ -953,7 +998,7 @@ function animateMonster(dt,speed){
   mon.jaw.rotation.x+=((chase?.65+Math.sin(w*3)*.2:tw?.5:.08)-mon.jaw.rotation.x)*Math.min(1,dt*9);
   mon.head.position.x=chase?(Math.random()-.5)*.07:0;
   mon.head.rotation.y=tw?(Math.random()-.5)*1.8:mon.head.rotation.y*.85;
-  monster.rotation.z=chase?Math.sin(w*.5)*.09:0; monster.rotation.x=chase?.18:0;
+  monster.rotation.z=chase?Math.sin(w*.5)*.09:0; monster.rotation.x=0;
   mon.legs[0].rotation.x=Math.sin(w)*.55*Math.min(1,speed); mon.legs[1].rotation.x=-mon.legs[0].rotation.x;
   mon.arms[0].rotation.x=chase?-1.1+Math.sin(w)*.3:-Math.sin(w)*.3*speed;
   mon.arms[1].rotation.x=chase?-1.1-Math.sin(w)*.3: Math.sin(w)*.3*speed;
@@ -968,7 +1013,7 @@ function updateMonster(dt, targets){
   for(const c of targets){ const d=Math.hypot(c.head.x-m.x,c.head.z-m.z); if(d<dist){ dist=d; t=c; } }
   const safe=t && inShack(t.head,.3) && shackSafe();
   const eye=V(m.x,2.2,m.z);
-  const sees=t && !safe && dist<(mode==='school'?(t.light?28:16):(t.light?20:7)) && canSee(eye,t.head);
+  const sees=t && !safe && dist<(mode==='school'?(t.light?18:12):(t.light?20:7)) && canSee(eye,t.head);
   // is someone's cap light pointed right at it?
   const lit=targets.some(c=>{ if(!c.light) return false; const to=eye.clone().sub(c.head), d=to.length();
     return d<14 && to.normalize().dot(c.look)>.93 && canSee(eye,c.head); });
@@ -978,16 +1023,31 @@ function updateMonster(dt, targets){
   } else if(S.mode!=='roam'){ S.lost-=dt; if(S.lost<=0||safe){ S.mode='roam'; S.goal.copy(randomSpot()); } }
   const school_=mode==='school';
   if(school_){
-    if(S.mode==='stalk'){ S.mode='chase'; screech(m); }
+    if(S.mode==='stalk'){ S.mode='chase'; S.wind=1.5; screech(m); }
     S.hunt=(S.hunt||0)-dt;
     if(S.mode==='roam'&&t&&S.hunt<=0){ S.hunt=7; S.goal.set(t.head.x+(Math.random()-.5)*12,0,t.head.z+(Math.random()-.5)*8); }
   }
   if(S.mode==='stalk'){
     S.timer-=dt;
     if(dist<5 || S.timer<=0){ S.mode='chase'; screech(m); }
-    else if(lit){ S.gone=2+Math.random()*3; S.mode='roam'; S.goal.set(t.head.x,0,t.head.z); monster.position.copy(randomSpot(t.head)); return; }
+    
   }
-  let speed = school_?(S.mode==='chase'?5.3:3.3) : S.mode==='chase'?4.4 : S.mode==='stalk'?(dist>9?1.6:0) : 1.25;
+  let speed = school_?(S.mode==='chase'?4.6:3) : S.mode==='chase'?4.4 : S.mode==='stalk'?(dist>9?1.6:0) : 1.25;
+  const left=school_?180-(now()-R.at)/1000:999;
+  S.clock=(S.clock||0)+dt;
+  const T=school_?180-left:S.clock, every=school_?60:180, ph=T>=every&&left>30?T%every:99;
+  if(S.wind>0){ S.wind-=dt; speed=0; }
+  if(ph<3) S.yelled=false;
+  if(t&&ph<13){
+    S.mode='chase'; S.lost=4; speed=ph<3?0:7;
+    if(ph<3) S.goal.set(t.head.x,0,t.head.z);
+    else if(!S.yelled){ S.yelled=true; screech(m); }
+  }
+  if(left<30){
+    if(t){ S.mode='chase'; S.lost=4; S.goal.set(t.head.x,0,t.head.z); }
+    speed=9.2;
+    if(!S.last){ S.last=true; screech(m); }
+  } else S.last=false;
   S.repath-=dt;
   if(S.repath<=0){ S.repath=.6; S.path=findPath(m,S.goal); }
   while(S.path.length && Math.hypot(S.path[0].x-m.x,S.path[0].z-m.z)<.25) S.path.shift();
@@ -1019,7 +1079,7 @@ const fx=new THREE.Mesh(
     vertexShader:`varying vec3 v; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); v=mv.xyz; gl_Position=projectionMatrix*mv; }`,
     fragmentShader:`uniform float fear,black; varying vec3 v;
       void main(){ float a=acos(clamp(-normalize(v).z,-1.,1.));
-        float red=0.;
+        float red=fear;
         float al=max(red,black); if(al<.003) discard;
         gl_FragColor=vec4(mix(vec3(.45,0.,0.),vec3(0.),black),al); }`
   }));
@@ -1352,7 +1412,7 @@ function killStep(dt){
   let power=1;
   if(t<3){                                   // lifted up to its face
     player.head.lerpVectors(p,top,smooth(0,2,t));
-    const near=1.4-.55*smooth(.5,.7,t)-.12*smooth(1.8,2,t);
+    monster.rotation.x=monster.rotation.z=0; const near=(2.1-.5*smooth(.5,.7,t))*monster.scale.x;
     monster.position.set(top.x+f.x*near+(Math.random()-.5)*.05,0,top.z+f.z*near);
     mon.jaw.rotation.x=.2+1.1*smooth(.5,.7,t)+Math.random()*.15;
     if(t>.55&&!k.roar){ k.roar=true; screech(monster.position); }
@@ -1525,12 +1585,14 @@ function rounds(dt){
       if(!R.n||R.wait>8){ R.wait=0; publish({n:Math.max(R.n,net.state.n||0)+1,at:now(),beast:ids.length>1?ids[Math.floor(Math.random()*ids.length)]:null}); }
     } else if(now()-R.at>3000){
       const over=left<=0?'survivors':R.beast&&!ids.includes(R.beast)?'none':ids.every(id=>id===R.beast||dead(id))?'monster':null;
-      if(over) publish({n:R.n,at:R.at,beast:R.beast,over});
+      R.ghostTime=over==='monster'&&ids.length<2?(R.ghostTime||0)+dt:0;
+      if(over&&!(R.ghostTime&&R.ghostTime<30)) publish({n:R.n,at:R.at,beast:R.beast,over});
     }
   }
   const t=Math.ceil(left), text=R.over?(R.over==='survivors'?'SURVIVORS WIN':R.over==='monster'?'THE MONSTER WINS':'ROUND OVER')
     :`${ghost?'GHOST (trigger: switch)':R.beast&&R.beast===net.id?'HUNT THEM':'SURVIVE'}  ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
-  if(text!==hud.text){ hud.text=text; hud.write([text],34); }
+  const since=180-left, msg=!R.over&&left>30&&since>=60&&since%60<3?'IT CAN SEE YOU':text;
+  if(msg!==hud.text){ hud.text=msg; hud.write([msg],34); }
   // three lamps follow you and flicker as the monster gets close
   const p=player.head, near=[...lamps].sort((a,b)=>a.distanceToSquared(p)-b.distanceToSquared(p));
   for(let i=0;i<3;i++){ const l=lamps['l'+i]; l.position.copy(near[i]).y-=.3;
@@ -1588,7 +1650,7 @@ function step(dt){
     }
     if(!beastId && monster.visible){
       monPos=monster.position; dist=Math.hypot(player.head.x-monPos.x,player.head.z-monPos.z);
-      if(!ghost && !R.over && dist<1.15 && player.head.y<3.2 && !(inShack(player.head,.3)&&shackSafe())) caught();
+      if(!ghost && !R.over && dist<1.5*monster.scale.x && player.head.y<3.2 && canSee(V(monPos.x,2.2,monPos.z),player.head) && !(inShack(player.head,.3)&&shackSafe())) caught();
     }
   }
   // cap light flickers when it is close
@@ -1608,6 +1670,7 @@ function step(dt){
   aimLight(player.head,headWorldQ,power);
   net.update(dt); rounds(dt); hud.visible=mode==='school';
   effects(dt,dist,monPos);
+  fx.material.uniforms.fear.value=mode==='school'&&R.n&&!R.over&&now()-R.at>150000?.4:0;
   listen(player.head,headWorldQ);
   fx.position.copy(V().copy(player.local).applyQuaternion(yawQ).add(rig.position));
   fx.quaternion.copy(headWorldQ);
