@@ -7,150 +7,118 @@
 <title>VEYLO</title>
 <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
 <style>
-body { margin:0; font-family:Arial; }
+body { margin:0; font-family:Arial; overflow:hidden; }
 #menu {
-  position:fixed; inset:0; z-index:20;
-  background:#080d09; color:white;
-  display:flex; flex-direction:column;
-  justify-content:center; align-items:center;
-  text-align:center;
+ position:fixed; inset:0; z-index:20; background:#080d09;
+ color:white; display:flex; flex-direction:column;
+ justify-content:center; align-items:center; text-align:center;
 }
-#menu h1 { font-size:70px; letter-spacing:14px; }
-button {
-  padding:13px 22px; margin:5px;
-  border:0; border-radius:6px;
-  font-weight:bold; cursor:pointer;
-}
+#menu h1 { font-size:65px; letter-spacing:12px; }
+button { padding:12px 20px; margin:5px; border:0; border-radius:6px; font-weight:bold; }
 #enter { background:#b8e6c2; font-size:20px; padding:17px 35px; }
 #colors {
-  display:none; position:fixed; bottom:15px;
-  left:0; right:0; z-index:15;
-  text-align:center; color:white;
-  text-shadow:1px 1px 4px black;
-  pointer-events:none;
+ display:none; position:fixed; bottom:12px; left:0; right:0;
+ z-index:15; text-align:center; color:white;
+ text-shadow:1px 1px 4px black; pointer-events:auto;
 }
-#colors button { pointer-events:auto; }
 #status {
-  position:fixed; top:12px; left:0; right:0;
-  z-index:15; text-align:center;
-  color:white; text-shadow:2px 2px 5px black;
-  pointer-events:none; font-weight:bold;
+ position:fixed; top:12px; left:0; right:0; z-index:15;
+ text-align:center; color:white; text-shadow:2px 2px 5px black;
+ pointer-events:none; font-weight:bold;
 }
 </style>
 </head>
 <body>
 
 <div id="menu">
-  <h1>VEYLO</h1>
-  <p>THE FOREST IS NOT EMPTY.</p>
-  <p>Something is waiting outside.</p>
-  <button id="enter" onclick="startGame()">ENTER THE SHACK</button>
-  <p>Early development prototype</p>
+ <h1>VEYLO</h1>
+ <p>THE FOREST IS NOT EMPTY.</p>
+ <p>Something is waiting outside.</p>
+ <button id="enter" onclick="startGame()">ENTER THE SHACK</button>
+ <p>Early development prototype</p>
 </div>
 
 <div id="status"></div>
 
 <div id="colors">
-  <div>VEYLO COLOR STATION</div>
-  <button style="background:#75452c" onclick="setColor('#75452c')">BROWN</button>
-  <button style="background:#252525;color:white" onclick="setColor('#252525')">BLACK</button>
-  <button style="background:#b8b8b8" onclick="setColor('#b8b8b8')">GRAY</button>
-  <button style="background:#a13e36;color:white" onclick="setColor('#a13e36')">RED</button>
-  <button style="background:#426a9c;color:white" onclick="setColor('#426a9c')">BLUE</button>
-  <button style="background:#5b873e;color:white" onclick="setColor('#5b873e')">GREEN</button>
+ <div>VEYLO COLOR STATION</div>
+ <button style="background:#75452c" onclick="setColor('#75452c')">BROWN</button>
+ <button style="background:#252525;color:white" onclick="setColor('#252525')">BLACK</button>
+ <button style="background:#b8b8b8" onclick="setColor('#b8b8b8')">GRAY</button>
+ <button style="background:#a13e36;color:white" onclick="setColor('#a13e36')">RED</button>
+ <button style="background:#426a9c;color:white" onclick="setColor('#426a9c')">BLUE</button>
+ <button style="background:#5b873e;color:white" onclick="setColor('#5b873e')">GREEN</button>
 </div>
 
-<a-scene
-  background="color:#111a14"
-  fog="type:exponential; color:#111a14; density:0.018"
-  vr-mode-ui="enabled:true">
+<a-scene background="color:#111a14"
+ fog="type:exponential;color:#111a14;density:0.018"
+ vr-mode-ui="enabled:true">
 
-  <a-light type="ambient" color="#829080" intensity="0.5"></a-light>
-  <a-light type="directional" position="-5 10 5" intensity="0.5"></a-light>
+ <a-light type="ambient" color="#829080" intensity="0.6"></a-light>
+ <a-light type="directional" position="-5 10 5" intensity="0.6"></a-light>
+ <a-sky color="#111a14"></a-sky>
 
-  <a-sky color="#111a14"></a-sky>
+ <!-- WORLD FLOOR -->
+ <a-plane rotation="-90 0 0" width="180" height="180" color="#263323"></a-plane>
+ <a-plane position="0 0.02 -25" rotation="-90 0 0"
+ width="5" height="65" color="#49402e"></a-plane>
 
-  <!-- FOREST FLOOR -->
-  <a-plane rotation="-90 0 0" width="180" height="180" color="#263323"></a-plane>
+ <!-- SHACK -->
+ <a-entity>
+  <a-box position="0 0 4" width="8" height="0.25" depth="8" color="#55402d"></a-box>
+  <a-box position="-4 2.5 4" width="0.3" height="5" depth="8" color="#493523"></a-box>
+  <a-box position="4 2.5 4" width="0.3" height="5" depth="8" color="#493523"></a-box>
+  <a-box position="0 2.5 8" width="8" height="5" depth="0.3" color="#493523"></a-box>
+  <a-box position="-2.65 2.5 0" width="2.7" height="5" depth="0.3" color="#493523"></a-box>
+  <a-box position="2.65 2.5 0" width="2.7" height="5" depth="0.3" color="#493523"></a-box>
+  <a-box position="0 5.1 4" width="8.5" height="0.35" depth="8.5" color="#30251e"></a-box>
+  <a-light type="point" position="0 3.7 4" color="#ffc879" intensity="1" distance="13"></a-light>
 
-  <a-plane position="0 0.02 -25" rotation="-90 0 0"
-    width="5" height="65" color="#49402e"></a-plane>
+  <!-- MIRROR -->
+  <a-box position="-3.65 2.4 3" width="0.08" height="3.2" depth="1.7"
+  color="#8ca6a9" metalness="0.85" roughness="0.12"></a-box>
+  <a-text value="YOUR VEYL" position="-3.5 4.3 3"
+  rotation="0 90 0" color="white" width="4"></a-text>
 
-  <!-- SHACK -->
-  <a-entity>
-    <a-box position="0 0 4" width="8" height="0.25" depth="8" color="#55402d"></a-box>
-    <a-box position="-4 2.5 4" width="0.3" height="5" depth="8" color="#493523"></a-box>
-    <a-box position="4 2.5 4" width="0.3" height="5" depth="8" color="#493523"></a-box>
-    <a-box position="0 2.5 8" width="8" height="5" depth="0.3" color="#493523"></a-box>
-    <a-box position="-2.65 2.5 0" width="2.7" height="5" depth="0.3" color="#493523"></a-box>
-    <a-box position="2.65 2.5 0" width="2.7" height="5" depth="0.3" color="#493523"></a-box>
-    <a-box position="0 5.1 4" width="8.5" height="0.35" depth="8.5" color="#30251e"></a-box>
-    <a-light type="point" position="0 3.7 4" color="#ffc879" intensity="1" distance="13"></a-light>
+  <!-- COLOR STATION -->
+  <a-box position="2.6 0.8 5" width="1.4" height="1.6" depth="1.1" color="#453c31"></a-box>
+  <a-box position="2.6 1.65 5" width="1.6" height="0.15" depth="1.2" color="#9caa9a"></a-box>
+  <a-text value="COLOR STATION" position="2.6 2 4.35"
+  align="center" color="white" width="4"></a-text>
+ </a-entity>
 
-    <!-- MIRROR DISPLAY -->
-    <a-box position="-3.75 2.4 3" width="0.12" height="3.5" depth="2"
-      color="#263d49"></a-box>
-    <a-box position="-3.66 2.4 3" width="0.05" height="3.2" depth="1.7"
-      color="#8ca6a9" metalness="0.85" roughness="0.12"></a-box>
-    <a-text value="YOUR VEYL" position="-3.55 4.3 3"
-      rotation="0 90 0" color="white" width="4"></a-text>
+ <!-- FOREST -->
+ <a-entity id="forest"></a-entity>
 
-    <!-- COLOR STATION -->
-    <a-box position="2.6 0.8 5" width="1.4" height="1.6" depth="1.1" color="#453c31"></a-box>
-    <a-box position="2.6 1.65 5" width="1.6" height="0.15" depth="1.2" color="#9caa9a"></a-box>
-    <a-text value="COLOR STATION" position="2.6 2 4.35"
-      align="center" color="white" width="4"></a-text>
+ <!-- MONSTER -->
+ <a-entity id="monster" position="0 0 -32">
+  <a-box position="0 2.6 0" width="2.3" height="3.8" depth="1.5" color="#080b09"></a-box>
+  <a-sphere position="0 5 0" radius="1.15" color="#050706"></a-sphere>
+  <a-sphere position="-0.43 5.1 0.92" radius="0.15" color="#d9ffb2" emissive="#aaff77"></a-sphere>
+  <a-sphere position="0.43 5.1 0.92" radius="0.15" color="#d9ffb2" emissive="#aaff77"></a-sphere>
+  <a-box position="-1.6 2.6 0" width="0.55" height="3.7" depth="0.6" color="#080b09"></a-box>
+  <a-box position="1.6 2.6 0" width="0.55" height="3.7" depth="0.6" color="#080b09"></a-box>
+  <a-box position="-0.65 0.7 0" width="0.65" height="1.6" depth="0.8" color="#080b09"></a-box>
+  <a-box position="0.65 0.7 0" width="0.65" height="1.6" depth="0.8" color="#080b09"></a-box>
+ </a-entity>
+
+ <!-- PLAYER -->
+ <a-entity id="player" position="0 0 5">
+  <a-camera id="camera" position="0 1.6 0" look-controls></a-camera>
+
+  <a-entity id="avatar">
+   <a-box position="0 0.85 -0.15" width="0.85" height="1.1" depth="0.65" color="#75452c" id="body"></a-box>
+   <a-box position="0.48 0.9 -0.15" width="0.2" height="0.4" depth="0.25" color="#75452c" id="fur1"></a-box>
+   <a-box position="-0.48 0.9 -0.15" width="0.2" height="0.4" depth="0.25" color="#75452c" id="fur2"></a-box>
+   <a-box position="0 1.35 -0.15" width="0.25" height="0.25" depth="0.3" color="#75452c" id="fur3"></a-box>
+   <a-box position="0.3 0.45 -0.15" width="0.22" height="0.3" depth="0.2" color="#75452c" id="fur4"></a-box>
+   <a-box position="-0.3 0.45 -0.15" width="0.22" height="0.3" depth="0.2" color="#75452c" id="fur5"></a-box>
   </a-entity>
 
-  <!-- TREES -->
-  <a-entity id="forest"></a-entity>
-
-  <!-- MONSTER -->
-  <a-entity id="monster" position="0 0 -32">
-    <a-box position="0 2.6 0" width="2.3" height="3.8" depth="1.5" color="#080b09"></a-box>
-    <a-sphere position="0 5 0" radius="1.15" color="#050706"></a-sphere>
-    <a-sphere position="-0.43 5.1 0.92" radius="0.15" color="#d9ffb2" emissive="#aaff77"></a-sphere>
-    <a-sphere position="0.43 5.1 0.92" radius="0.15" color="#d9ffb2" emissive="#aaff77"></a-sphere>
-    <a-box position="-1.6 2.6 0" width="0.55" height="3.7" depth="0.6" color="#080b09"></a-box>
-    <a-box position="1.6 2.6 0" width="0.55" height="3.7" depth="0.6" color="#080b09"></a-box>
-    <a-box position="-0.65 0.7 0" width="0.65" height="1.6" depth="0.8" color="#080b09"></a-box>
-    <a-box position="0.65 0.7 0" width="0.65" height="1.6" depth="0.8" color="#080b09"></a-box>
-  </a-entity>
-
-  <!-- PLAYER RIG -->
-  <a-entity id="player" position="0 0 5">
-
-    <!-- CAMERA -->
-    <a-camera id="camera" position="0 1.6 0" wasd-controls look-controls></a-camera>
-
-    <!-- VEYL BODY -->
-    <a-entity id="avatar">
-      <a-box position="0 0.85 -0.15" width="0.85" height="1.1" depth="0.65"
-        color="#75452c" id="body"></a-box>
-
-      <!-- Shaggy block fur -->
-      <a-box position="0.48 0.9 -0.15" width="0.2" height="0.4" depth="0.25" color="#75452c" id="fur1"></a-box>
-      <a-box position="-0.48 0.9 -0.15" width="0.2" height="0.4" depth="0.25" color="#75452c" id="fur2"></a-box>
-      <a-box position="0 1.35 -0.15" width="0.25" height="0.25" depth="0.3" color="#75452c" id="fur3"></a-box>
-      <a-box position="0.3 0.45 -0.15" width="0.22" height="0.3" depth="0.2" color="#75452c" id="fur4"></a-box>
-      <a-box position="-0.3 0.45 -0.15" width="0.22" height="0.3" depth="0.2" color="#75452c" id="fur5"></a-box>
-
-      <!-- Arms -->
-      <a-box position="-0.65 0.85 -0.15" width="0.28" height="1.2" depth="0.3"
-        color="#75452c" id="armLeft"></a-box>
-      <a-box position="0.65 0.85 -0.15" width="0.28" height="1.2" depth="0.3"
-        color="#75452c" id="armRight"></a-box>
-    </a-entity>
-
-    <!-- VR CONTROLLERS -->
-    <a-entity id="leftHand" tracked-controls="hand: left">
-      <a-sphere radius="0.13" color="#75452c" id="leftHandVisual"></a-sphere>
-    </a-entity>
-    <a-entity id="rightHand" tracked-controls="hand: right">
-      <a-sphere radius="0.13" color="#75452c" id="rightHandVisual"></a-sphere>
-    </a-entity>
-
-  </a-entity>
+  <!-- TRACKED QUEST HANDS -->
+  <a-entity id="leftHand" hand-controls="hand:left;handModelStyle:lowPoly;color:#75452c"></a-entity>
+  <a-entity id="rightHand" hand-controls="hand:right;handModelStyle:lowPoly;color:#75452c"></a-entity>
+ </a-entity>
 </a-scene>
 
 <script>
@@ -167,132 +135,165 @@ let wander = 1;
 let lastTime = 0;
 let previousHands = {};
 let furColor = "#75452c";
+let solids = [];
+let pushVelocity = new THREE.Vector3();
 
 function startGame() {
-  document.querySelector("#menu").style.display = "none";
-  document.querySelector("#colors").style.display = "block";
-  playing = true;
+ document.querySelector("#menu").style.display = "none";
+ document.querySelector("#colors").style.display = "block";
+ playing = true;
 }
 
 function setColor(color) {
-  furColor = color;
-  ["body","fur1","fur2","fur3","fur4","fur5",
-   "armLeft","armRight","leftHandVisual","rightHandVisual"].forEach(id => {
-    document.querySelector("#" + id).setAttribute("color", color);
-  });
+ furColor = color;
+ ["body","fur1","fur2","fur3","fur4","fur5"].forEach(id => {
+  document.querySelector("#"+id).setAttribute("color",color);
+ });
 }
 
-// Generate blocky forest
-for (let i = 0; i < 115; i++) {
-  const x = (Math.random() - 0.5) * 110;
-  const z = -5 - Math.random() * 100;
-  if (Math.abs(x) < 4) continue;
+// Collision boxes: shack walls
+solids.push(
+ {minX:-4.15,maxX:-3.85,minY:0,maxY:5,minZ:0,maxZ:8},
+ {minX:3.85,maxX:4.15,minY:0,maxY:5,minZ:0,maxZ:8},
+ {minX:-4,maxX:4,minY:0,maxY:5,minZ:7.85,maxZ:8.15},
+ {minX:-4,maxX:-1.3,minY:0,maxY:5,minZ:-0.15,maxZ:0.15},
+ {minX:1.3,maxX:4,minY:0,maxY:5,minZ:-0.15,maxZ:0.15}
+);
 
-  const height = 5 + Math.random() * 5;
-  const trunk = document.createElement("a-box");
-  trunk.setAttribute("position", `${x} ${height/2} ${z}`);
-  trunk.setAttribute("width", "0.8");
-  trunk.setAttribute("height", height);
-  trunk.setAttribute("depth", "0.8");
-  trunk.setAttribute("color", "#423326");
+// Generate trees and their collisions
+for(let i=0;i<115;i++){
+ const x=(Math.random()-0.5)*110;
+ const z=-5-Math.random()*100;
+ if(Math.abs(x)<4) continue;
+ const h=5+Math.random()*5;
 
-  const leaves = document.createElement("a-box");
-  leaves.setAttribute("position", `${x} ${height+1.5} ${z}`);
-  leaves.setAttribute("width", "4");
-  leaves.setAttribute("height", "4");
-  leaves.setAttribute("depth", "4");
-  leaves.setAttribute("color", "#14271a");
+ const trunk=document.createElement("a-box");
+ trunk.setAttribute("position",`${x} ${h/2} ${z}`);
+ trunk.setAttribute("width","0.8");
+ trunk.setAttribute("height",h);
+ trunk.setAttribute("depth","0.8");
+ trunk.setAttribute("color","#423326");
 
-  forest.appendChild(trunk);
-  forest.appendChild(leaves);
+ const leaves=document.createElement("a-box");
+ leaves.setAttribute("position",`${x} ${h+1.5} ${z}`);
+ leaves.setAttribute("width","4");
+ leaves.setAttribute("height","4");
+ leaves.setAttribute("depth","4");
+ leaves.setAttribute("color","#14271a");
+
+ forest.appendChild(trunk);
+ forest.appendChild(leaves);
+
+ solids.push({
+  minX:x-0.55,maxX:x+0.55,minY:0,maxY:h,
+  minZ:z-0.55,maxZ:z+0.55
+ });
 }
 
-// Gorilla-style push movement prototype
-function moveWithHands(time, delta) {
-  if (!playing || !scene.is("vr-mode")) return;
+function isSolid(pos){
+ if(pos.y<=0.25) return true;
 
-  const session = scene.renderer.xr.getSession();
-  if (!session) return;
-
-  const hands = [
-    document.querySelector("#leftHand"),
-    document.querySelector("#rightHand")
-  ];
-
-  hands.forEach((hand, index) => {
-    const component = hand.components["tracked-controls"];
-    const controller = component && component.controller;
-    if (!controller || !controller.gamepad) return;
-
-    const grip = controller.gamepad.buttons[1];
-    if (!grip || !grip.pressed) {
-      previousHands[index] = null;
-      return;
-    }
-
-    const pos = new THREE.Vector3();
-    hand.object3D.getWorldPosition(pos);
-
-    const old = previousHands[index];
-    previousHands[index] = pos.clone();
-
-    if (!old) return;
-
-    // Hands must be near the ground to push off it.
-    if (pos.y < 0.65 && old.y < 0.9) {
-      const dx = pos.x - old.x;
-      const dz = pos.z - old.z;
-      const factor = Math.min(delta, 40) / 16;
-
-      player.object3D.position.x -= dx * factor;
-      player.object3D.position.z -= dz * factor;
-    }
-  });
+ for(const b of solids){
+  if(pos.x>=b.minX-0.2 && pos.x<=b.maxX+0.2 &&
+     pos.y>=b.minY-0.2 && pos.y<=b.maxY+0.2 &&
+     pos.z>=b.minZ-0.2 && pos.z<=b.maxZ+0.2) return true;
+ }
+ return false;
 }
 
-// Monster AI
-function updateMonster(time) {
-  if (!playing || time - lastTime < 50) return;
-  lastTime = time;
+// Hand pushing
+function moveWithHands(time,delta){
+ if(!playing || !scene.is("vr-mode")){
+  previousHands={};
+  return;
+ }
 
-  const p = player.object3D.position;
-  const dx = p.x - monsterX;
-  const dz = p.z - monsterZ;
-  const distance = Math.sqrt(dx*dx + dz*dz);
+ const hands=[
+  document.querySelector("#leftHand"),
+  document.querySelector("#rightHand")
+ ];
 
-  let speed = 0.055;
+ let push=new THREE.Vector3();
 
-  if (distance < 35) {
-    speed = 0.12;
-    if (distance > 2) {
-      monsterX += dx / distance * speed;
-      monsterZ += dz / distance * speed;
-    }
-    warning.textContent = distance < 12 ? "IT SEES YOU. RUN!" :
-      distance < 24 ? "SOMETHING IS FOLLOWING YOU..." : "";
-  } else {
-    monsterX += wander * speed;
-    if (Math.abs(monsterX) > 20) wander *= -1;
-    warning.textContent = "";
+ hands.forEach((hand,i)=>{
+  if(!hand.object3D.visible) return;
+
+  const world=new THREE.Vector3();
+  hand.object3D.getWorldPosition(world);
+
+  const local=hand.object3D.position.clone();
+  const old=previousHands[i];
+  previousHands[i]=local.clone();
+
+  if(!old || !isSolid(world)) return;
+
+  const movement=local.clone().sub(old);
+  movement.y=0;
+
+  // Push opposite to hand movement
+  movement.negate();
+  movement.applyQuaternion(player.object3D.quaternion);
+  push.add(movement);
+ });
+
+ const factor=Math.min(delta,40)/16;
+ pushVelocity.addScaledVector(push,0.9);
+ pushVelocity.multiplyScalar(0.88);
+
+ const next=player.object3D.position.clone();
+ next.x+=pushVelocity.x*factor;
+ next.z+=pushVelocity.z*factor;
+
+ // Keep the player from entering the shack walls
+ if(!isSolid(new THREE.Vector3(next.x,0.8,next.z))){
+  player.object3D.position.x=next.x;
+  player.object3D.position.z=next.z;
+ }else{
+  pushVelocity.multiplyScalar(0);
+ }
+}
+
+// Monster movement
+function updateMonster(time){
+ if(!playing || time-lastTime<50) return;
+ lastTime=time;
+
+ const p=player.object3D.position;
+ const dx=p.x-monsterX;
+ const dz=p.z-monsterZ;
+ const distance=Math.sqrt(dx*dx+dz*dz);
+
+ let speed=0.055;
+
+ if(distance<35){
+  speed=0.12;
+  if(distance>2){
+   monsterX+=dx/distance*speed;
+   monsterZ+=dz/distance*speed;
   }
+  warning.textContent=distance<12?"IT SEES YOU. RUN!":
+   distance<24?"SOMETHING IS FOLLOWING YOU...":"";
+ }else{
+  monsterX+=wander*speed;
+  if(Math.abs(monsterX)>20) wander*=-1;
+  warning.textContent="";
+ }
 
-  monster.object3D.position.set(monsterX, 0, monsterZ);
-  monster.object3D.rotation.y = Math.atan2(dx, dz);
+ monster.object3D.position.set(monsterX,0,monsterZ);
+ monster.object3D.rotation.y=Math.atan2(dx,dz);
 }
 
-scene.addEventListener("loaded", () => {
-  scene.addEventListener("enter-vr", () => {
-    warning.textContent = "VR MODE";
-  });
-
-  scene.addEventListener("exit-vr", () => {
-    warning.textContent = "";
-  });
-
-  scene.addEventListener("tick", (time, delta) => {
-    moveWithHands(time, delta);
-    updateMonster(time);
-  });
+scene.addEventListener("loaded",()=>{
+ scene.addEventListener("enter-vr",()=>{
+  warning.textContent="VEYLO";
+ });
+ scene.addEventListener("exit-vr",()=>{
+  warning.textContent="";
+ });
+ scene.addEventListener("tick",(time,delta)=>{
+  moveWithHands(time,delta);
+  updateMonster(time);
+ });
 });
 </script>
 </body>
