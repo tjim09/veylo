@@ -36,8 +36,9 @@
   <button id="play" disabled>LOADING…</button>
   <button id="play2" disabled>LOADING…</button>
   <p><input id="pname" maxlength="12" placeholder="your name"></p>
+  <button id="play3" style="font-size:20px;padding:14px 34px;border:0;border-radius:8px;background:#1f7fa8;color:#fff">BEACH CAPTURE THE FLAG</button>
   <p id="netinfo">Playing solo</p>
-  <p>Build 12 &nbsp;•&nbsp; right stick = snap turn</p>
+  <p>Build 13 &nbsp;•&nbsp; right stick = snap turn</p>
 </div>
 
 <script type="module">
@@ -201,7 +202,17 @@ for (let a=-45;a<=45;a+=5){
 }
 
 // Draw all boxes of one map in a single call (fast on Quest)
-function drawBoxes(group){
+function drawNice(group){
+  const leaf=b=>b.w===b.d&&b.cy>3&&[1,.9,.7].includes(b.h), trunk=b=>b.h>=3.6&&b.w<.75;
+  for(const [geo,test,sx,sy] of [[new THREE.ConeGeometry(.6,1,9),leaf,1.25,1.9],[new THREE.CylinderGeometry(.42,.65,1,9),trunk,1,1],[new THREE.BoxGeometry(1,1,1),b=>!leaf(b)&&!trunk(b),1,1]]){
+    const list=boxList.filter(test); if(!list.length) continue;
+    const mesh=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial(),list.length), o=new THREE.Object3D(), c=new THREE.Color();
+    list.forEach((b,i)=>{ o.position.set(b.cx,b.cy,b.cz); o.scale.set(b.w*sx,b.h*sy,b.d*sx); o.updateMatrix(); mesh.setMatrixAt(i,o.matrix); mesh.setColorAt(i,c.set(b.color)); });
+    mesh.frustumCulled=false; group.add(mesh);
+  }
+}
+function drawBoxes(group){ drawNice(group); }
+function oldBoxes(group){
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshLambertMaterial(), boxList.length);
   const m=new THREE.Matrix4(), q=new THREE.Quaternion(), col=new THREE.Color();
   boxList.forEach((b,i)=>{
@@ -212,6 +223,16 @@ function drawBoxes(group){
   group.add(mesh);
 }
 drawBoxes(forest);
+{ const tuft=new THREE.BufferGeometry(), v=[];
+  for(let i=0;i<5;i++){ const a=i*1.26, x=Math.cos(a)*.07, z=Math.sin(a)*.07; v.push(x-.015,0,z, x+.015,0,z, x*2.4,.7+.3*(i%2),z*2.4); }
+  tuft.setAttribute('position',new THREE.Float32BufferAttribute(v,3)); tuft.computeVertexNormals();
+  const o=new THREE.Object3D(), c=new THREE.Color();
+  const scatter=(geo,mat,n,f)=>{ const m=new THREE.InstancedMesh(geo,mat,n); m.frustumCulled=false; for(let i=0;i<n;i++){ let x,z; do{ x=rr(-43,43); z=rr(-43,43); }while(Math.abs(x)<4.3&&z>-3.3&&z<4.3); o.position.set(x,0,z); o.rotation.set(0,rr(0,6.3),0); f(c); o.updateMatrix(); m.setMatrixAt(i,o.matrix); m.setColorAt(i,c); } forest.add(m); };
+  const white=()=>new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
+  scatter(tuft,white(),14000,c=>{ o.scale.set(1,rr(.15,.55),1); c.setHSL(rr(.2,.3),.4,rr(.16,.3)); });
+  scatter(tuft,white(),900,c=>{ o.scale.set(3,rr(.5,.9),3); c.setHSL(.33,.5,rr(.12,.2)); });   // ferns
+  scatter(new THREE.SphereGeometry(.09,8,5,0,7,0,1.6).translate(0,.1,0),white(),250,c=>{ o.scale.setScalar(rr(.6,1.6)); c.set(rnd()<.5?'#a3271c':'#c9b28a'); });  // mushrooms
+}
 // Moon and stars
 {
   const moonDisc=new THREE.Mesh(new THREE.CircleGeometry(4,24), new THREE.MeshBasicMaterial({color:'#e8eefc',fog:false}));
@@ -259,7 +280,7 @@ const CELL=4;
 function makeGrid(list){
   const g=new Map();
   for (const s of list){
-    if (s.max[0]-s.min[0]>50) continue;
+    if (s.max[0]-s.min[0]>100) continue;
     for (let i=Math.floor((s.min[0]-.6)/CELL); i<=Math.floor((s.max[0]+.6)/CELL); i++)
       for (let k=Math.floor((s.min[2]-.6)/CELL); k<=Math.floor((s.max[2]+.6)/CELL); k++){
         const key=i+','+k; if(!g.has(key)) g.set(key,[]); g.get(key).push(s);
@@ -846,6 +867,7 @@ const mon={ legs:[], arms:[], head:null };
     for(let f=0;f<4;f++) add(mon.arms[s<0?0:1],new THREE.ConeGeometry(.025,.55,5),bone,s*.05-.13+f*.087,-2.15,.45).rotation.x=Math.PI-.6;
   }
 }
+{ const b=new THREE.Group(); b.position.y=1.3; for(const c of [...monster.children]){ c.position.y-=1.3; b.add(c); } monster.add(b); mon.body=b; }
 const monState={ mode:'roam', goal:V(), walk:0, yaw:0, timer:0, path:[], repath:0, gone:0, lost:0 };
 let mode='run', spawn=[0,1.6], shackTime=0;
 const inShack=(p,m=0)=>mode==='run' && p.x>-4-m && p.x<4+m && p.z>-3-m && p.z<4+m;
@@ -1051,6 +1073,8 @@ function animateMonster(dt,speed){
   mon.arms[0].rotation.x=chase?-1.1+Math.sin(w)*.3:-Math.sin(w)*.3*speed;
   mon.arms[1].rotation.x=chase?-1.1-Math.sin(w)*.3: Math.sin(w)*.3*speed;
   mon.head.rotation.z=tw?(Math.random()-.5)*1.6:Math.sin(w*.37)*.3;
+  const lean=mon.body.rotation.x+=((speed>.5?.9:.15)-mon.body.rotation.x)*Math.min(1,dt*6), run=Math.sin(w)*.7*Math.min(1,speed);
+  mon.head.rotation.x=-lean; mon.arms[0].rotation.x=run-lean; mon.arms[1].rotation.x=-run-lean; mon.legs[0].rotation.x=-run-lean; mon.legs[1].rotation.x=run-lean;
 }
 // The computer monster hunts whoever it is given: {head, light, look}
 function updateMonster(dt, targets){
@@ -1080,7 +1104,7 @@ function updateMonster(dt, targets){
     if(dist<5 || S.timer<=0){ S.mode='chase'; screech(m); }
     
   }
-  let speed = school_?(S.mode==='chase'?4.6:3) : S.mode==='chase'?4.4 : S.mode==='stalk'?(dist>9?1.6:0) : 1.25;
+  let speed = school_?(S.mode==='chase'?6:3.8) : S.mode==='chase'?6.2 : S.mode==='stalk'?(dist>9?3:0) : 2.4;
   const left=school_?180-(now()-R.at)/1000:999;
   S.clock=(S.clock||0)+dt;
   const T=school_?180-left:S.clock, every=school_?60:180, ph=T>=every&&left>30?T%every:99;
@@ -1111,7 +1135,7 @@ let ghost=false;
 function setMode(which){
   mode=which; const M=maps[which]; ghost=false; R.n=0; R.over=null; net.round=false; net.dead=false; hud.visible=false;
   solids=M.solids; grid=M.grid; spawn=M.spawn; shackTime=0; killing=null;
-  forest.visible=which==='run'; school.visible=which==='school';
+  forest.visible=which==='run'; school.visible=which==='school'; beach.visible=which==='beach'; B.s={}; B.n=0; B.seen={}; gun.visible=tracer.visible=false; br?.ng.gain.setTargetAtTime(0,audio.currentTime,.05); br?.og.gain.setTargetAtTime(0,audio.currentTime,.05);
   lantern.visible=which==='run';
   monster.scale.setScalar(which==='school'?.82:1);
   if(player.ready){ respawn(); resetMonster(); }
@@ -1210,7 +1234,7 @@ function effects(dt,dist,monPos){
 }
 
 /* ───────────────────────── PLAYER & ARM LOCOMOTION ───────────────── */
-const HAND_R=.05, HEAD_R=.15, BODY_R=.19, JUMP=1.18, MAX_SPEED=6.2, ARM=1.15;
+const HAND_R=.05, HEAD_R=.15, BODY_R=.19, JUMP=1.35, MAX_SPEED=7.8, ARM=1.15;
 const player={ vel:V(), head:V(0,.62,1.6), local:V(0,1.6,0), yaw:0, len:.62, holding:false, history:[], ready:false };
 const yawQ=new THREE.Quaternion();
 const toWorld=(local,out)=>out.copy(local).applyQuaternion(yawQ).add(rig.position);
@@ -1265,7 +1289,7 @@ function locomotion(dt){
     if(c.lengthSq()>0){
       c.normalize();
       const into=player.vel.dot(c); if(into<0) player.vel.addScaledVector(c,-into);
-      if(c.y>.6){ const f=Math.exp(-7*dt); player.vel.x*=f; player.vel.z*=f; }
+      if(c.y>.6){ const f=Math.exp(-3*dt); player.vel.x*=f; player.vel.z*=f; }
     }
     syncRig();
   }
@@ -1282,7 +1306,7 @@ function locomotion(dt){
       const off=V().subVectors(target,h.pos);
       // let go when the hand lifts away from the surface or stretches too far
       const probe=h.pos.clone().addScaledVector(h.normal,-.012);
-      if(off.dot(h.normal)>.008 || off.length()>.45 || !resolve(probe,HAND_R,null)) h.stuck=false;
+      if(off.dot(h.normal)>.001 || off.length()>.3 || !resolve(probe,HAND_R,null)) h.stuck=false;
     }
     if(!h.stuck){
       if(h.pos.distanceTo(target)>1.2) h.pos.copy(target);
@@ -1302,7 +1326,7 @@ function locomotion(dt){
     push.divideScalar(count);
     if(push.length()>.3) push.setLength(.3);
     const before=player.head.clone();
-    moveBody(push,null);
+    push.multiplyScalar(1.2); moveBody(push,null);
     syncRig();
     const v=player.head.clone().sub(before).divideScalar(dt);
     if(!player.holding) player.history.length=0;
@@ -1460,7 +1484,7 @@ function killStep(dt){
   let power=1;
   if(t<3){                                   // lifted up to its face
     player.head.lerpVectors(p,top,smooth(0,2,t));
-    monster.rotation.x=monster.rotation.z=0; const near=(2.1-.5*smooth(.5,.7,t))*monster.scale.x;
+    monster.rotation.x=monster.rotation.z=0; mon.body.rotation.x=mon.head.rotation.x=0; mon.legs.forEach(l=>l.rotation.x=0); const near=(2.1-.5*smooth(.5,.7,t))*monster.scale.x;
     monster.position.set(top.x+f.x*near+(Math.random()-.5)*.05,0,top.z+f.z*near);
     mon.jaw.rotation.x=.2+1.1*smooth(.5,.7,t)+Math.random()*.15;
     if(t>.55&&!k.roar){ k.roar=true; screech(monster.position); }
@@ -1556,14 +1580,14 @@ const net={
     this.D.set(this.me,{
       h:q([...player.head.toArray(),...headWorldQ.toArray()]),
       a:q(hands[0].pos.toArray()), b:q(hands[1].pos.toArray()),
-      l:lightOn?1:0, d:this.dead?1:0, f:furIndex, w:Object.keys(wearing).filter(n=>wearing[n]).join(',')
+      l:lightOn?1:0, d:this.dead?1:0, f:furIndex, w:Object.keys(wearing).filter(n=>wearing[n]).join(','), ...(mode==='beach'?{t:B.team,c:B.caps,k:B.hit,kn:B.hits,fl:B.carry?1:0,r:B.n}:{})
     }).catch(e=>veyloError('online: '+e.message));
   },
   sync(all){
     for(const id in all){ if(id===this.id||!all[id].h) continue; (this.peers[id]=this.peers[id]||makeAvatar()).data=all[id]; }
     for(const id in this.peers) if(!all[id]){ scene.remove(this.peers[id].g); delete this.peers[id]; }
   },
-  newState(x){ this.ready=true; this.state=x; if(mode==='school') applyRound(x); },
+  newState(x){ this.ready=true; this.state=x; if(mode==='school') applyRound(x); else if(mode==='beach') this.b=B.s=x; },
   host(){ return [this.id,...Object.keys(this.peers)].sort()[0]===this.id; },
   get amBeast(){ return this.round && this.state.beast===this.id; },
   update(dt){
@@ -1690,8 +1714,69 @@ function scare(dt){               // its face, suddenly in yours
   if(ok&&(scareT-=dt)<=0){ scareT=40+Math.random()*50; scareOn=.55; screech(player.head); thump(80,0,1); hands.forEach(h=>haptic(h,1,300)); }
 }
 
+const beach=new THREE.Group(); scene.add(beach); beach.visible=false;
+const B={s:{},n:0,team:0,caps:0,hits:0,hit:'',carry:false,hp:100,cool:0,wait:0,seen:{},flags:[]};
+{ const keepS=solids, keepB=boxList; solids=[{min:[-60,-4,-60],max:[60,0,60]}]; boxList=[];
+  const flat=(w,d,col,x,y)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({color:col})); m.rotation.x=-Math.PI/2; m.position.set(x,y,0); beach.add(m); };
+  flat(72,60,'#d9c28a',0,.002); flat(400,400,'#1f7fa8',0,-.05);
+  for(const s of [-1,1]) solids.push({min:[s*35-.5,0,-30],max:[s*35+.5,30,30]},{min:[-36,0,s*29-.5],max:[36,30,s*29+.5]});
+  for(let i=0;i<46;i++){ const x=rr(-23,23), z=rr(-26,26), h=rr(.7,1.7); box(x,h/2,z,rr(.9,2.4),h,rr(.9,2.4),i%3?'#9a6b37':'#77756d'); }
+  for(let i=0;i<40;i++){ const x=rr(-33,33), z=(i%2?1:-1)*rr(17,28), h=rr(3.5,5.5); box(x,h/2,z,.35,h,.35,'#7a5a34');
+    for(let k=0;k<6;k++){ const a=k*1.05; const l=new THREE.Mesh(new THREE.ConeGeometry(.35,2.4,4).scale(1,1,.15),new THREE.MeshLambertMaterial({color:'#2f8a3a'})); l.position.set(x+Math.cos(a)*.9,h,z+Math.sin(a)*.9); l.rotation.set(Math.sin(a)*1.8,0,-Math.cos(a)*1.8); beach.add(l); } }
+  for(let i=0;i<500;i++) box(rr(-34,34),.02,rr(-28,28),rr(.05,.18),.04,rr(.05,.18),'#f1e6d0',false);
+  ['#d22','#26d'].forEach((col,i)=>{ const f=new THREE.Group(); f.position.set(i?28:-28,0,0);
+    part(f,new THREE.CylinderGeometry(.04,.04,2.4,8),darkMat,0,1.2,0); part(f,new THREE.BoxGeometry(.8,.5,.04),new THREE.MeshBasicMaterial({color:col}),.42,2.1,0); beach.add(f); B.flags.push(f);
+    box(i?28:-28,.03,0,3,.05,3,col,false); });
+  const sun=new THREE.DirectionalLight('#fff1d0',2); sun.position.set(5,10,3); beach.add(sun,new THREE.HemisphereLight('#cfeaff','#b09060',1.2));
+  drawBoxes(beach);
+  maps.beach={solids,grid:makeGrid(solids),limit:34,spawn:[-28,2]}; solids=keepS; boxList=keepB;
+}
+const gun=new THREE.Group(); hands[1].group.add(gun); gun.visible=false;
+{ const metal=lam('#222428'), wood=lam('#7a4320'), add=(w,h,d,m,y,z,rx=0)=>{ part(gun,new THREE.BoxGeometry(w,h,d),m,0,y,z).rotation.x=rx; };
+  add(.05,.07,.3,metal,.04,-.08); add(.025,.025,.32,metal,.055,-.38); add(.055,.05,.16,wood,.035,-.28); add(.045,.08,.2,wood,.02,.16,.18); add(.035,.16,.06,metal,-.07,-.13,.35); add(.035,.09,.045,wood,-.04,.02,-.3); }
+const tracer=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(),V()]),new THREE.LineBasicMaterial({color:'#ffe27a'})); tracer.frustumCulled=false; scene.add(tracer); tracer.visible=false;
+const SEA=new THREE.Color('#8fd0f0');
+function home(){ spawn=[B.team?28:-28,(Math.random()-.5)*6]; respawn(); B.carry=false; B.hp=100; }
+function beachStep(dt){
+  locomotion(dt/2); locomotion(dt/2); updateBody(dt);
+  scene.background=SEA; scene.fog.color.copy(SEA); scene.fog.far=110;
+  monster.visible=false; cap.visible=false; beam.intensity=0; lantern.intensity=0; nightEye.intensity=0; fx.material.uniforms.fear.value=0;
+  gun.visible=true; hud.visible=true;
+  const peers=Object.entries(net.on?net.peers:{}), host=!net.on||net.host(), s=B.s;
+  const score=[0,0]; if(s.n===B.n){ score[B.team]+=B.caps; for(const [,a] of peers) if(a.data.r===B.n) score[a.data.t|0]+=a.data.c|0; }
+  const pub=x=>{ if(net.on) net.D.set(net.D.ref(net.db,net.room+'/state'),x); else B.s=x; };
+  if(host&&(!net.on||net.ready)){
+    if(!s.at||s.over){ B.wait+=dt; if(!s.at||B.wait>20){ B.wait=0; pub({n:(s.n||0)+1,at:now()}); } }
+    else if(now()-s.at>300000) pub({n:s.n,at:s.at,over:score[0]>score[1]?'RED TEAM WINS':score[1]>score[0]?'BLUE TEAM WINS':'NO ONE WON'});
+  }
+  if(s.n&&s.n!==B.n){ B.n=s.n; B.caps=0; const ids=net.on?[net.id,...Object.keys(net.peers)].sort():[null]; B.team=Math.max(0,ids.indexOf(net.on?net.id:null))%2; home(); }
+  for(const [id,a] of peers){ const d=a.data; if(B.seen[id]!==undefined&&d.kn!==B.seen[id]&&d.k===net.id&&!s.over){ B.hp-=25; hands.forEach(h=>haptic(h,1,120)); if(B.hp<=0) home(); } B.seen[id]=d.kn; }
+  const near=x=>Math.hypot(player.head.x-x,player.head.z)<1.6, enemy=1-B.team;
+  const taken=t=>(B.carry&&t===enemy)||peers.some(([,a])=>a.data.fl&&(a.data.t|0)!==t);
+  if(!s.over){
+    if(!B.carry&&near(enemy?28:-28)&&!taken(enemy)){ B.carry=true; thump(300,0,.8); }
+    if(B.carry&&near(B.team?28:-28)){ B.carry=false; B.caps++; thump(500,0,.8); thump(700,.15,.8); }
+  }
+  B.flags.forEach((f,i)=>f.visible=!taken(i));
+  const h=hands[1]; B.cool-=dt; if(B.cool<.07) tracer.visible=false;
+  if(h.tracked&&h.trigger>.5&&B.cool<=0&&!s.over){
+    B.cool=.12; const q=h.group.quaternion, dir=V(0,0,-1).applyQuaternion(q), from=h.group.position.clone().addScaledVector(dir,.6);
+    let len=40; for(let d=0;d<40;d+=.25) if(!canSee(from,from.clone().addScaledVector(dir,d+.25))){ len=d; break; }
+    for(const [id,a] of peers){ if((a.data.t|0)===B.team) continue; const to=a.h.position.clone().add(V(0,-.2,0)).sub(from), d=to.dot(dir); if(d>0&&d<len&&to.addScaledVector(dir,-d).length()<.45){ len=d; B.hit=id; B.hits++; } }
+    tracer.geometry.setFromPoints([from,from.clone().addScaledVector(dir,len)]); tracer.visible=true;
+    hiss(1400,.1,.6,.003,.6); thump(120,0,.6); haptic(h,.7,40);
+  }
+  const t=Math.max(0,Math.ceil(300-(now()-(s.at||now()))/1000));
+  const msg=s.over?s.over+' - next round soon':`${B.team?'BLUE':'RED'}  ${score[0]}-${score[1]}  ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}  HP ${B.hp}${B.carry?'  FLAG!':''}`;
+  if(msg!==hud.text){ hud.text=msg; hud.write([msg],28); }
+  net.update(dt); listen(player.head,headWorldQ);
+  fx.position.copy(player.local).applyQuaternion(yawQ).add(rig.position); fx.quaternion.copy(headWorldQ);
+}
+
 /* ───────────────────────── ONE FRAME OF PLAY ───────────────────────── */
 function step(dt){
+  if(mode==='beach') return beachStep(dt);
+  gun.visible=tracer.visible=false;
   let power=lightOn?1:0, dist=99, monPos=null;
   if(killing){
     power=killStep(dt)*(lightOn||killing?1:0);
@@ -1732,7 +1817,7 @@ function step(dt){
     }
     if(!beastId && monster.visible){
       monPos=monster.position; dist=Math.hypot(player.head.x-monPos.x,player.head.z-monPos.z);
-      if(!ghost && !R.over && dist<1.5*monster.scale.x && player.head.y<3.2 && canSee(V(monPos.x,2.2,monPos.z),player.head) && !(inShack(player.head,.3)&&shackSafe())) caught();
+      if(!ghost && !R.over && dist<1.9*monster.scale.x && player.head.y<3.2 && canSee(V(monPos.x,2.2,monPos.z),player.head) && !(inShack(player.head,.3)&&shackSafe())) caught();
     }
   }
   // cap light flickers when it is close
@@ -1811,6 +1896,7 @@ async function enter(which){
 }
 play.addEventListener('click',()=>enter('run'));
 play2.addEventListener('click',()=>enter('school'));
+document.getElementById('play3').addEventListener('click',()=>enter('beach'));
 ready();
 
 window.VEYLO={ player, hands, rig, monster, monState, renderer, scene, camera, respawn, setFur, look, setMode, step, caught, net, get fear(){return fear;}, get kill(){return killing;} };
