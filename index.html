@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -14,12 +13,12 @@ body { margin:0; font-family:Arial; overflow:hidden; }
  justify-content:center; align-items:center; text-align:center;
 }
 #menu h1 { font-size:65px; letter-spacing:12px; }
-button { padding:12px 20px; margin:5px; border:0; border-radius:6px; font-weight:bold; }
+button { padding:12px 18px; margin:5px; border:0; border-radius:6px; font-weight:bold; }
 #enter { background:#b8e6c2; font-size:20px; padding:17px 35px; }
 #colors {
  display:none; position:fixed; bottom:12px; left:0; right:0;
  z-index:15; text-align:center; color:white;
- text-shadow:1px 1px 4px black; pointer-events:auto;
+ text-shadow:1px 1px 4px black;
 }
 #status {
  position:fixed; top:12px; left:0; right:0; z-index:15;
@@ -50,7 +49,8 @@ button { padding:12px 20px; margin:5px; border:0; border-radius:6px; font-weight
  <button style="background:#5b873e;color:white" onclick="setColor('#5b873e')">GREEN</button>
 </div>
 
-<a-scene background="color:#111a14"
+<a-scene
+ background="color:#111a14"
  fog="type:exponential;color:#111a14;density:0.018"
  vr-mode-ui="enabled:true">
 
@@ -58,7 +58,7 @@ button { padding:12px 20px; margin:5px; border:0; border-radius:6px; font-weight
  <a-light type="directional" position="-5 10 5" intensity="0.6"></a-light>
  <a-sky color="#111a14"></a-sky>
 
- <!-- WORLD FLOOR -->
+ <!-- FOREST FLOOR -->
  <a-plane rotation="-90 0 0" width="180" height="180" color="#263323"></a-plane>
  <a-plane position="0 0.02 -25" rotation="-90 0 0"
  width="5" height="65" color="#49402e"></a-plane>
@@ -102,10 +102,11 @@ button { padding:12px 20px; margin:5px; border:0; border-radius:6px; font-weight
   <a-box position="0.65 0.7 0" width="0.65" height="1.6" depth="0.8" color="#080b09"></a-box>
  </a-entity>
 
- <!-- PLAYER -->
+ <!-- PLAYER RIG -->
  <a-entity id="player" position="0 0 5">
   <a-camera id="camera" position="0 1.6 0" look-controls></a-camera>
 
+  <!-- VEYL BODY -->
   <a-entity id="avatar">
    <a-box position="0 0.85 -0.15" width="0.85" height="1.1" depth="0.65" color="#75452c" id="body"></a-box>
    <a-box position="0.48 0.9 -0.15" width="0.2" height="0.4" depth="0.25" color="#75452c" id="fur1"></a-box>
@@ -115,9 +116,47 @@ button { padding:12px 20px; margin:5px; border:0; border-radius:6px; font-weight
    <a-box position="-0.3 0.45 -0.15" width="0.22" height="0.3" depth="0.2" color="#75452c" id="fur5"></a-box>
   </a-entity>
 
-  <!-- TRACKED QUEST HANDS -->
-  <a-entity id="leftHand" hand-controls="hand:left;handModelStyle:lowPoly;color:#75452c"></a-entity>
-  <a-entity id="rightHand" hand-controls="hand:right;handModelStyle:lowPoly;color:#75452c"></a-entity>
+  <!-- LEFT HAND -->
+  <a-entity id="leftHand" tracked-controls="hand:left">
+   <!-- Bare palm -->
+   <a-box id="leftPalm" position="0 -0.015 0"
+    width="0.16" height="0.22" depth="0.045"
+    color="#b87965" roughness="0.9"></a-box>
+   <!-- Fingers -->
+   <a-entity id="leftFingers">
+    <a-box position="-0.06 -0.15 0" width="0.035" height="0.13" depth="0.035" color="#b87965"></a-box>
+    <a-box position="-0.02 -0.17 0" width="0.035" height="0.16" depth="0.035" color="#b87965"></a-box>
+    <a-box position="0.02 -0.17 0" width="0.035" height="0.16" depth="0.035" color="#b87965"></a-box>
+    <a-box position="0.06 -0.15 0" width="0.035" height="0.13" depth="0.035" color="#b87965"></a-box>
+    <a-box position="-0.12 -0.015 0" rotation="0 0 -35" width="0.04" height="0.12" depth="0.04" color="#b87965"></a-box>
+   </a-entity>
+   <!-- Fur on back of palm -->
+   <a-box id="leftFurBack" position="0 0.01 -0.03" width="0.17" height="0.2" depth="0.025" color="#75452c"></a-box>
+   <!-- Fur strips along finger tops -->
+   <a-box id="leftFur1" position="-0.06 -0.15 -0.022" width="0.038" height="0.12" depth="0.018" color="#75452c"></a-box>
+   <a-box id="leftFur2" position="-0.02 -0.17 -0.022" width="0.038" height="0.15" depth="0.018" color="#75452c"></a-box>
+   <a-box id="leftFur3" position="0.02 -0.17 -0.022" width="0.038" height="0.15" depth="0.018" color="#75452c"></a-box>
+   <a-box id="leftFur4" position="0.06 -0.15 -0.022" width="0.038" height="0.12" depth="0.018" color="#75452c"></a-box>
+  </a-entity>
+
+  <!-- RIGHT HAND -->
+  <a-entity id="rightHand" tracked-controls="hand:right">
+   <a-box id="rightPalm" position="0 -0.015 0"
+    width="0.16" height="0.22" depth="0.045"
+    color="#b87965" roughness="0.9"></a-box>
+   <a-entity>
+    <a-box position="-0.06 -0.15 0" width="0.035" height="0.13" depth="0.035" color="#b87965"></a-box>
+    <a-box position="-0.02 -0.17 0" width="0.035" height="0.16" depth="0.035" color="#b87965"></a-box>
+    <a-box position="0.02 -0.17 0" width="0.035" height="0.16" depth="0.035" color="#b87965"></a-box>
+    <a-box position="0.06 -0.15 0" width="0.035" height="0.13" depth="0.035" color="#b87965"></a-box>
+    <a-box position="-0.12 -0.015 0" rotation="0 0 -35" width="0.04" height="0.12" depth="0.04" color="#b87965"></a-box>
+   </a-entity>
+   <a-box id="rightFurBack" position="0 0.01 -0.03" width="0.17" height="0.2" depth="0.025" color="#75452c"></a-box>
+   <a-box position="-0.06 -0.15 -0.022" width="0.038" height="0.12" depth="0.018" color="#75452c"></a-box>
+   <a-box position="-0.02 -0.17 -0.022" width="0.038" height="0.15" depth="0.018" color="#75452c"></a-box>
+   <a-box position="0.02 -0.17 -0.022" width="0.038" height="0.15" depth="0.018" color="#75452c"></a-box>
+   <a-box position="0.06 -0.15 -0.022" width="0.038" height="0.12" depth="0.018" color="#75452c"></a-box>
+  </a-entity>
  </a-entity>
 </a-scene>
 
@@ -125,6 +164,7 @@ button { padding:12px 20px; margin:5px; border:0; border-radius:6px; font-weight
 const scene = document.querySelector("a-scene");
 const forest = document.querySelector("#forest");
 const player = document.querySelector("#player");
+const camera = document.querySelector("#camera");
 const monster = document.querySelector("#monster");
 const warning = document.querySelector("#status");
 
@@ -134,9 +174,8 @@ let monsterZ = -32;
 let wander = 1;
 let lastTime = 0;
 let previousHands = {};
-let furColor = "#75452c";
-let solids = [];
 let pushVelocity = new THREE.Vector3();
+let solids = [];
 
 function startGame() {
  document.querySelector("#menu").style.display = "none";
@@ -145,13 +184,21 @@ function startGame() {
 }
 
 function setColor(color) {
- furColor = color;
- ["body","fur1","fur2","fur3","fur4","fur5"].forEach(id => {
-  document.querySelector("#"+id).setAttribute("color",color);
+ ["body","fur1","fur2","fur3","fur4","fur5",
+  "leftFurBack","rightFurBack",
+  "leftFur1","leftFur2","leftFur3","leftFur4"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.setAttribute("color", color);
+ });
+ document.querySelectorAll("#rightHand a-box").forEach(el => {
+  if (el.id !== "rightPalm") el.setAttribute("color",color);
+ });
+ document.querySelectorAll("#leftHand a-box").forEach(el => {
+  if (el.id !== "leftPalm") el.setAttribute("color",color);
  });
 }
 
-// Collision boxes: shack walls
+// Shack wall collision areas
 solids.push(
  {minX:-4.15,maxX:-3.85,minY:0,maxY:5,minZ:0,maxZ:8},
  {minX:3.85,maxX:4.15,minY:0,maxY:5,minZ:0,maxZ:8},
@@ -160,7 +207,7 @@ solids.push(
  {minX:1.3,maxX:4,minY:0,maxY:5,minZ:-0.15,maxZ:0.15}
 );
 
-// Generate trees and their collisions
+// Forest and tree collision
 for(let i=0;i<115;i++){
  const x=(Math.random()-0.5)*110;
  const z=-5-Math.random()*100;
@@ -190,20 +237,22 @@ for(let i=0;i<115;i++){
  });
 }
 
-function isSolid(pos){
- if(pos.y<=0.25) return true;
+function handTouchesFloor(worldPos) {
+ return worldPos.y < 0.38;
+}
 
- for(const b of solids){
-  if(pos.x>=b.minX-0.2 && pos.x<=b.maxX+0.2 &&
-     pos.y>=b.minY-0.2 && pos.y<=b.maxY+0.2 &&
-     pos.z>=b.minZ-0.2 && pos.z<=b.maxZ+0.2) return true;
+function collidesWithWorld(x,z) {
+ const radius=0.4;
+ for(const b of solids) {
+  if(x+radius>b.minX && x-radius<b.maxX &&
+     z+radius>b.minZ && z-radius<b.maxZ) return true;
  }
  return false;
 }
 
-// Hand pushing
-function moveWithHands(time,delta){
- if(!playing || !scene.is("vr-mode")){
+// Gorilla-style hand push prototype
+function moveWithHands(time,delta) {
+ if(!playing || !scene.is("vr-mode")) {
   previousHands={};
   return;
  }
@@ -218,43 +267,38 @@ function moveWithHands(time,delta){
  hands.forEach((hand,i)=>{
   if(!hand.object3D.visible) return;
 
-  const world=new THREE.Vector3();
-  hand.object3D.getWorldPosition(world);
+  const worldPos=new THREE.Vector3();
+  hand.object3D.getWorldPosition(worldPos);
 
-  const local=hand.object3D.position.clone();
+  const localPos=hand.object3D.position.clone();
   const old=previousHands[i];
-  previousHands[i]=local.clone();
+  previousHands[i]=localPos.clone();
 
-  if(!old || !isSolid(world)) return;
+  if(!old || !handTouchesFloor(worldPos)) return;
 
-  const movement=local.clone().sub(old);
+  const movement=localPos.clone().sub(old);
   movement.y=0;
-
-  // Push opposite to hand movement
   movement.negate();
-  movement.applyQuaternion(player.object3D.quaternion);
   push.add(movement);
  });
 
- const factor=Math.min(delta,40)/16;
- pushVelocity.addScaledVector(push,0.9);
- pushVelocity.multiplyScalar(0.88);
+ const dt=Math.min(delta/16.67,2);
+ pushVelocity.addScaledVector(push,1.5);
+ pushVelocity.multiplyScalar(Math.pow(0.88,dt));
 
- const next=player.object3D.position.clone();
- next.x+=pushVelocity.x*factor;
- next.z+=pushVelocity.z*factor;
+ const nextX=player.object3D.position.x+pushVelocity.x*dt;
+ const nextZ=player.object3D.position.z+pushVelocity.z*dt;
 
- // Keep the player from entering the shack walls
- if(!isSolid(new THREE.Vector3(next.x,0.8,next.z))){
-  player.object3D.position.x=next.x;
-  player.object3D.position.z=next.z;
- }else{
-  pushVelocity.multiplyScalar(0);
+ if(!collidesWithWorld(nextX,nextZ)) {
+  player.object3D.position.x=nextX;
+  player.object3D.position.z=nextZ;
+ } else {
+  pushVelocity.set(0,0,0);
  }
 }
 
-// Monster movement
-function updateMonster(time){
+// Monster AI
+function updateMonster(time) {
  if(!playing || time-lastTime<50) return;
  lastTime=time;
 
@@ -264,30 +308,30 @@ function updateMonster(time){
  const distance=Math.sqrt(dx*dx+dz*dz);
 
  let speed=0.055;
-
- if(distance<35){
+ if(distance<35) {
   speed=0.12;
-  if(distance>2){
+  if(distance>2) {
    monsterX+=dx/distance*speed;
    monsterZ+=dz/distance*speed;
   }
   warning.textContent=distance<12?"IT SEES YOU. RUN!":
    distance<24?"SOMETHING IS FOLLOWING YOU...":"";
- }else{
+ } else {
   monsterX+=wander*speed;
   if(Math.abs(monsterX)>20) wander*=-1;
   warning.textContent="";
  }
-
  monster.object3D.position.set(monsterX,0,monsterZ);
  monster.object3D.rotation.y=Math.atan2(dx,dz);
 }
 
 scene.addEventListener("loaded",()=>{
  scene.addEventListener("enter-vr",()=>{
+  camera.setAttribute("position","0 0 0");
   warning.textContent="VEYLO";
  });
  scene.addEventListener("exit-vr",()=>{
+  camera.setAttribute("position","0 1.6 0");
   warning.textContent="";
  });
  scene.addEventListener("tick",(time,delta)=>{
