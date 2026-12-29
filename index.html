@@ -38,7 +38,7 @@
   <p><input id="pname" maxlength="12" placeholder="your name"></p>
   <button id="play3" style="font-size:20px;padding:14px 34px;border:0;border-radius:8px;background:#1f7fa8;color:#fff">BEACH CAPTURE THE FLAG</button>
   <p id="netinfo">Playing solo</p>
-  <p>Build 13 &nbsp;•&nbsp; right stick = snap turn</p>
+  <p>Build 14 &nbsp;•&nbsp; right stick = snap turn</p>
 </div>
 
 <script type="module">
@@ -1135,7 +1135,7 @@ let ghost=false;
 function setMode(which){
   mode=which; const M=maps[which]; ghost=false; R.n=0; R.over=null; net.round=false; net.dead=false; hud.visible=false;
   solids=M.solids; grid=M.grid; spawn=M.spawn; shackTime=0; killing=null;
-  forest.visible=which==='run'; school.visible=which==='school'; beach.visible=which==='beach'; B.s={}; B.n=0; B.seen={}; gun.visible=tracer.visible=false; br?.ng.gain.setTargetAtTime(0,audio.currentTime,.05); br?.og.gain.setTargetAtTime(0,audio.currentTime,.05);
+  forest.visible=which==='run'; school.visible=which==='school'; beach.visible=which==='beach'; B.s={}; B.n=0; B.seen={}; gun.visible=tracer.visible=false; br?.ng.gain.setTargetAtTime(0,audio.currentTime,.05); br?.og.gain.setTargetAtTime(0,audio.currentTime,.05); amb?.gain.setTargetAtTime(0,audio.currentTime,.1); lightOn=true;
   lantern.visible=which==='run';
   monster.scale.setScalar(which==='school'?.82:1);
   if(player.ready){ respawn(); resetMonster(); }
@@ -1234,7 +1234,7 @@ function effects(dt,dist,monPos){
 }
 
 /* ───────────────────────── PLAYER & ARM LOCOMOTION ───────────────── */
-const HAND_R=.05, HEAD_R=.15, BODY_R=.19, JUMP=1.35, MAX_SPEED=7.8, ARM=1.15;
+const HAND_R=.05, HEAD_R=.15, BODY_R=.19, JUMP=1.22, MAX_SPEED=6.8, ARM=1.15;
 const player={ vel:V(), head:V(0,.62,1.6), local:V(0,1.6,0), yaw:0, len:.62, holding:false, history:[], ready:false };
 const yawQ=new THREE.Quaternion();
 const toWorld=(local,out)=>out.copy(local).applyQuaternion(yawQ).add(rig.position);
@@ -1289,7 +1289,7 @@ function locomotion(dt){
     if(c.lengthSq()>0){
       c.normalize();
       const into=player.vel.dot(c); if(into<0) player.vel.addScaledVector(c,-into);
-      if(c.y>.6){ const f=Math.exp(-3*dt); player.vel.x*=f; player.vel.z*=f; }
+      if(c.y>.6){ const f=Math.exp(-5.5*dt); player.vel.x*=f; player.vel.z*=f; }
     }
     syncRig();
   }
@@ -1306,7 +1306,7 @@ function locomotion(dt){
       const off=V().subVectors(target,h.pos);
       // let go when the hand lifts away from the surface or stretches too far
       const probe=h.pos.clone().addScaledVector(h.normal,-.012);
-      if(off.dot(h.normal)>.001 || off.length()>.3 || !resolve(probe,HAND_R,null)) h.stuck=false;
+      if(off.dot(h.normal)>.006 || off.length()>.38 || !resolve(probe,HAND_R,null)) h.stuck=false;
     }
     if(!h.stuck){
       if(h.pos.distanceTo(target)>1.2) h.pos.copy(target);
@@ -1326,7 +1326,7 @@ function locomotion(dt){
     push.divideScalar(count);
     if(push.length()>.3) push.setLength(.3);
     const before=player.head.clone();
-    push.multiplyScalar(1.2); moveBody(push,null);
+    push.multiplyScalar(1.07); moveBody(push,null);
     syncRig();
     const v=player.head.clone().sub(before).divideScalar(dt);
     if(!player.holding) player.history.length=0;
@@ -1335,7 +1335,7 @@ function locomotion(dt){
   } else if(player.holding){
     // 4. let go: keep the speed you built up, so strong pushes launch you
     const v=V(); player.history.forEach(x=>v.add(x)); v.divideScalar(player.history.length||1);
-    if(v.length()>.8) v.multiplyScalar(JUMP);
+    v.multiplyScalar(v.length()>1.1?JUMP:.35);
     if(v.length()>MAX_SPEED) v.setLength(MAX_SPEED);
     player.vel.copy(v); player.holding=false; player.history.length=0;
   }
@@ -1687,16 +1687,16 @@ function breathe(dt,dist,pos){
     const f=audio.createBiquadFilter(); f.type='bandpass'; f.Q.value=1.3;
     const o=audio.createOscillator(); o.type='sawtooth'; o.frequency.value=48;
     const lp=audio.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=260;
-    const ng=audio.createGain(), og=audio.createGain(), p=at(V()); ng.gain.value=og.gain.value=0; p.refDistance=4;
+    const ng=audio.createGain(), og=audio.createGain(), p=at(V()); ng.gain.value=og.gain.value=0; p.refDistance=1.2;
     n.connect(f).connect(ng).connect(p); o.connect(lp).connect(og).connect(p); n.start(); o.start();
     br={f,ng,og,p,o};
   }
-  const t=audio.currentTime, on=pos&&dist<30&&!killing;
+  const t=audio.currentTime, on=pos&&dist<11&&!killing;
   brT=(brT+dt*(monState.mode==='chase'?1.5:.55))%1;
   const inh=brT<.4, e=Math.max(0,Math.sin(Math.PI*(inh?brT/.4:(brT-.4)/.6)));
   br.f.frequency.setTargetAtTime(inh?1100:380,t,.05);
-  br.ng.gain.setTargetAtTime(on?e*(inh?1.2:2.2):0,t,.04);
-  br.og.gain.setTargetAtTime(on&&!inh?e*.9:0,t,.04);
+  br.ng.gain.setTargetAtTime(on?e*(inh?.3:.55):0,t,.04);
+  br.og.gain.setTargetAtTime(on&&!inh?e*.2:0,t,.04);
   br.o.frequency.setTargetAtTime(40+Math.random()*22,t,.02);
   if(on){ br.p.positionX.value=pos.x; br.p.positionY.value=2; br.p.positionZ.value=pos.z; }
 }
@@ -1715,13 +1715,13 @@ function scare(dt){               // its face, suddenly in yours
 }
 
 const beach=new THREE.Group(); scene.add(beach); beach.visible=false;
-const B={s:{},n:0,team:0,caps:0,hits:0,hit:'',carry:false,hp:100,cool:0,wait:0,seen:{},flags:[]};
+const B={s:{},n:0,team:0,caps:0,hits:0,hit:'',carry:false,hp:100,cool:0,ammo:30,load:0,wait:0,seen:{},flags:[]};
 { const keepS=solids, keepB=boxList; solids=[{min:[-60,-4,-60],max:[60,0,60]}]; boxList=[];
   const flat=(w,d,col,x,y)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({color:col})); m.rotation.x=-Math.PI/2; m.position.set(x,y,0); beach.add(m); };
-  flat(72,60,'#d9c28a',0,.002); flat(400,400,'#1f7fa8',0,-.05);
+  flat(62,50,'#d9c28a',0,.002); flat(400,400,'#1f7fa8',0,-.05);
   for(const s of [-1,1]) solids.push({min:[s*35-.5,0,-30],max:[s*35+.5,30,30]},{min:[-36,0,s*29-.5],max:[36,30,s*29+.5]});
   for(let i=0;i<46;i++){ const x=rr(-23,23), z=rr(-26,26), h=rr(.7,1.7); box(x,h/2,z,rr(.9,2.4),h,rr(.9,2.4),i%3?'#9a6b37':'#77756d'); }
-  for(let i=0;i<40;i++){ const x=rr(-33,33), z=(i%2?1:-1)*rr(17,28), h=rr(3.5,5.5); box(x,h/2,z,.35,h,.35,'#7a5a34');
+  for(let i=0;i<40;i++){ const x=rr(-33,33), z=(i%2?1:-1)*rr(17,23), h=rr(3.5,5.5); box(x,h/2,z,.35,h,.35,'#7a5a34');
     for(let k=0;k<6;k++){ const a=k*1.05; const l=new THREE.Mesh(new THREE.ConeGeometry(.35,2.4,4).scale(1,1,.15),new THREE.MeshLambertMaterial({color:'#2f8a3a'})); l.position.set(x+Math.cos(a)*.9,h,z+Math.sin(a)*.9); l.rotation.set(Math.sin(a)*1.8,0,-Math.cos(a)*1.8); beach.add(l); } }
   for(let i=0;i<500;i++) box(rr(-34,34),.02,rr(-28,28),rr(.05,.18),.04,rr(.05,.18),'#f1e6d0',false);
   ['#d22','#26d'].forEach((col,i)=>{ const f=new THREE.Group(); f.position.set(i?28:-28,0,0);
@@ -1734,11 +1734,14 @@ const B={s:{},n:0,team:0,caps:0,hits:0,hit:'',carry:false,hp:100,cool:0,wait:0,s
 const gun=new THREE.Group(); hands[1].group.add(gun); gun.visible=false;
 { const metal=lam('#222428'), wood=lam('#7a4320'), add=(w,h,d,m,y,z,rx=0)=>{ part(gun,new THREE.BoxGeometry(w,h,d),m,0,y,z).rotation.x=rx; };
   add(.05,.07,.3,metal,.04,-.08); add(.025,.025,.32,metal,.055,-.38); add(.055,.05,.16,wood,.035,-.28); add(.045,.08,.2,wood,.02,.16,.18); add(.035,.16,.06,metal,-.07,-.13,.35); add(.035,.09,.045,wood,-.04,.02,-.3); }
+gun.rotation.z=1.4; gun.scale.z=1.35;
 const tracer=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(),V()]),new THREE.LineBasicMaterial({color:'#ffe27a'})); tracer.frustumCulled=false; scene.add(tracer); tracer.visible=false;
 const SEA=new THREE.Color('#8fd0f0');
-function home(){ spawn=[B.team?28:-28,(Math.random()-.5)*6]; respawn(); B.carry=false; B.hp=100; }
+for(let i=-33;i<=33;i+=3) for(const [x,z] of [[i,-27.3],[i,27.3],[33.3,i*.81],[-33.3,i*.81]]) part(beach,ball(.22,.22,.22),lam('#e4572e'),x,.08,z);
+function home(){ spawn=[B.team?28:-28,(Math.random()-.5)*6]; respawn(); B.carry=false; B.hp=100; B.ammo=30; B.load=0; }
 function beachStep(dt){
   locomotion(dt/2); locomotion(dt/2); updateBody(dt);
+  player.head.x=clamp(player.head.x,-33,33); player.head.z=clamp(player.head.z,-27,27); syncRig();
   scene.background=SEA; scene.fog.color.copy(SEA); scene.fog.far=110;
   monster.visible=false; cap.visible=false; beam.intensity=0; lantern.intensity=0; nightEye.intensity=0; fx.material.uniforms.fear.value=0;
   gun.visible=true; hud.visible=true;
@@ -1759,7 +1762,12 @@ function beachStep(dt){
   }
   B.flags.forEach((f,i)=>f.visible=!taken(i));
   const h=hands[1]; B.cool-=dt; if(B.cool<.07) tracer.visible=false;
-  if(h.tracked&&h.trigger>.5&&B.cool<=0&&!s.over){
+  const pull=h.trigger>.5, click=()=>hiss(3200,.05,.9,.002,5);
+  if(h.lightBtn&&B.ammo<30&&B.load<=0){ B.load=1.8; click(); }
+  if(B.load>0&&(B.load-=dt)<=0){ B.ammo=30; click(); haptic(h,.5,50); }
+  if(pull&&!B.pull&&B.ammo<=0){ click(); haptic(h,.3,30); }
+  B.pull=pull;
+  if(h.tracked&&pull&&B.cool<=0&&!s.over&&B.ammo>0&&B.load<=0){ B.ammo--;
     B.cool=.12; const q=h.group.quaternion, dir=V(0,0,-1).applyQuaternion(q), from=h.group.position.clone().addScaledVector(dir,.6);
     let len=40; for(let d=0;d<40;d+=.25) if(!canSee(from,from.clone().addScaledVector(dir,d+.25))){ len=d; break; }
     for(const [id,a] of peers){ if((a.data.t|0)===B.team) continue; const to=a.h.position.clone().add(V(0,-.2,0)).sub(from), d=to.dot(dir); if(d>0&&d<len&&to.addScaledVector(dir,-d).length()<.45){ len=d; B.hit=id; B.hits++; } }
@@ -1767,10 +1775,26 @@ function beachStep(dt){
     hiss(1400,.1,.6,.003,.6); thump(120,0,.6); haptic(h,.7,40);
   }
   const t=Math.max(0,Math.ceil(300-(now()-(s.at||now()))/1000));
-  const msg=s.over?s.over+' - next round soon':`${B.team?'BLUE':'RED'}  ${score[0]}-${score[1]}  ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}  HP ${B.hp}${B.carry?'  FLAG!':''}`;
-  if(msg!==hud.text){ hud.text=msg; hud.write([msg],28); }
+  const msg=s.over?s.over+' - next round soon':`${B.team?'BLUE':'RED'}  ${score[0]}-${score[1]}  ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}  HP ${B.hp}  ${B.load>0?'RELOADING':B.ammo?'AMMO '+B.ammo:'EMPTY: A'}${B.carry?'  FLAG!':''}`;
+  if(msg!==hud.text){ hud.text=msg; hud.write([msg],22); }
   net.update(dt); listen(player.head,headWorldQ);
   fx.position.copy(player.local).applyQuaternion(yawQ).add(rig.position); fx.quaternion.copy(headWorldQ);
+}
+
+let amb=null, noteT=3, drones=[];
+function music(dt){
+  if(!audio) return;
+  const t=audio.currentTime;
+  if(!amb){ amb=audio.createGain(); amb.gain.value=0; amb.connect(audio.destination);
+    for(const f of [55,58.3,82.4,116]){ const o=audio.createOscillator(), g=audio.createGain(); o.type=f<80?'triangle':'sine'; o.frequency.value=f; g.gain.value=.3; o.connect(g).connect(amb); o.start(); drones.push(g); } }
+  const on=mode==='run'&&!killing;
+  amb.gain.setTargetAtTime(on?.22:0,t,.8);
+  drones.forEach((g,i)=>g.gain.setTargetAtTime(.18+.16*Math.sin(t*(.11+i*.07)+i*2),t,.3));
+  if(on&&(noteT-=dt)<=0){ noteT=2.5+Math.random()*5;
+    const f=[311,329.6,440,466,622][Math.floor(Math.random()*5)];
+    for(const [mult,delay] of [[1,0],[1.06,.45]]){ const o=audio.createOscillator(), g=audio.createGain(), at0=t+delay; o.frequency.setValueAtTime(f*mult,at0); o.frequency.linearRampToValueAtTime(f*mult*.97,at0+3);
+      g.gain.setValueAtTime(.0001,at0); g.gain.exponentialRampToValueAtTime(.28,at0+.05); g.gain.exponentialRampToValueAtTime(.0001,at0+3); o.connect(g).connect(amb); o.start(at0); o.stop(at0+3.1); }
+  }
 }
 
 /* ───────────────────────── ONE FRAME OF PLAY ───────────────────────── */
@@ -1835,7 +1859,7 @@ function step(dt){
   cap.userData.shell.visible=!(wearing.cap||wearing.crown);
   cap.userData.lens.visible=lightOn;
   aimLight(player.head,headWorldQ,power);
-  net.update(dt); rounds(dt); scare(dt); hud.visible=mode==='school';
+  net.update(dt); rounds(dt); scare(dt); music(dt); hud.visible=mode==='school';
   effects(dt,dist,monPos);
   fx.material.uniforms.fear.value=mode==='school'&&R.n&&!R.over&&now()-R.at>150000?.4:0;
   listen(player.head,headWorldQ);
